@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Press Your Luck Board</title>
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.board{
+    width:800px;
+    margin:20px auto;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:10px;
+}
+
+.space{
+    height:100px;
+    border:3px solid gold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    background:#222;
+    transition:.2s;
+}
+
+.active{
+    background:yellow;
+    color:black;
+    box-shadow:0 0 25px yellow;
+}
+</style>
+</head>
+<body>
+
+<h1 style="text-align:center">Custom Luck Board</h1>
+
+<div class="board">
+    <div class="space">SPACE 1</div>
+    <div class="space">SPACE 2</div>
+    <div class="space">SPACE 3</div>
+    <div class="space">WHAMMY</div>
+    <div class="space">SPACE 5</div>
+    <div class="space">SPACE 6</div>
+</div>
+
+</body>
+</html>
