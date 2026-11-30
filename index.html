@@ -1,3 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holiday Risk Challenge</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#021b12;
+    color:white;
+    font-family:Arial, sans-serif;
+}
+
+h1{
+    text-align:center;
+    color:gold;
+    margin:20px 0;
+}
+
+.board{
+    width:900px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:8px;
+}
+
+.space{
+    background:#0f6d1f;
+    border:3px solid gold;
+    border-radius:10px;
+    min-height:100px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-weight:bold;
+    font-size:24px;
+}
+
+.center{
+    background:#0a2b1f;
+    border:4px solid gold;
+    border-radius:20px;
+
+    grid-column:2 / span 4;
+    grid-row:2 / span 4;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.spin-btn{
+    margin-top:20px;
+    padding:15px 35px;
+    font-size:24px;
+    font-weight:bold;
+    background:gold;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
+
 <div class="board">
 
 <div class="space">1</div>
@@ -22,6 +99,7 @@
 <p>0</p>
 
 <button class="spin-btn">SPIN</button>
+
 </div>
 
 <div class="space">7</div>
@@ -42,30 +120,4 @@
 <div class="space">18</div>
 <div class="space">17</div>
 <div class="space">16</div>
-<div class="space">15</div>
-<div class="space">14</div>
-
-</div>
-
-.board{
-    display:grid;
-    grid-template-columns: repeat(6,120px);
-    grid-template-rows: repeat(6,120px);
-    gap:8px;
-}
-
-.center{
-    grid-column:2 / span 4;
-    grid-row:2 / span 4;
-
-    background:#14291b;
-    border:4px solid gold;
-    border-radius:20px;
-
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-
-    text-align:center;
-}
+<div class="space">15</
