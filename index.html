@@ -35,11 +35,36 @@ h1{
     min-height:100px;
 
     display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
 
     font-weight:bold;
     font-size:24px;
+
+    position:relative;
+
+    animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+
+    0%{
+        box-shadow:0 0 5px gold;
+    }
+
+    100%{
+        box-shadow:
+            0 0 10px gold,
+            0 0 20px red,
+            0 0 30px green;
+    }
+
+}
+
+.space div{
+    font-size:20px;
+    margin-top:5px;
 }
 
 .center{
@@ -54,6 +79,8 @@ h1{
     flex-direction:column;
     align-items:center;
     justify-content:center;
+
+    text-align:center;
 }
 
 .spin-btn{
@@ -62,13 +89,17 @@ h1{
     font-size:24px;
     font-weight:bold;
     background:gold;
+    color:black;
     border:none;
     border-radius:10px;
     cursor:pointer;
 }
 
-</style>
+.spin-btn:hover{
+    background:#ffe44d;
+}
 
+</style>
 </head>
 
 <body>
@@ -77,47 +108,37 @@ h1{
 
 <div class="board">
 
-<div class="space">1</div>
-<div class="space">2</div>
-<div class="space">3</div>
-<div class="space">4</div>
-<div class="space">5</div>
-<div class="space">6</div>
+<div class="space">🎄<div>?</div></div>
+<div class="space">🎁<div>?</div></div>
+<div class="space">🔔<div>?</div></div>
+<div class="space">⭐<div>?</div></div>
+<div class="space">🦌<div>?</div></div>
+<div class="space">🎅<div>?</div></div>
 
-<div class="space">24</div>
+<div class="space">🎄<div>?</div></div>
 
 <div class="center">
-<h2>🎄 Holiday Risk Challenge 🎄</h2>
+    <h2>🎄 Holiday Risk Challenge 🎄</h2>
 
-<p>Current Player</p>
-<p>None Selected</p>
+    <p>Current Player</p>
+    <p>None Selected</p>
 
-<p>Score</p>
-<p>0</p>
+    <p>Score</p>
+    <p>0</p>
 
-<p>Spins</p>
-<p>0</p>
+    <p>Spins</p>
+    <p>0</p>
 
-<button class="spin-btn">SPIN</button>
-
+    <button class="spin-btn">SPIN</button>
 </div>
 
-<div class="space">7</div>
+<div class="space">🎁<div>?</div></div>
 
-<div class="space">23</div>
-<div class="space">8</div>
+<div class="space">🔔<div>?</div></div>
+<div class="space">⭐<div>?</div></div>
 
-<div class="space">22</div>
-<div class="space">9</div>
+<div class="space">🦌<div>?</div></div>
+<div class="space">🎅<div>?</div></div>
 
-<div class="space">21</div>
-<div class="space">10</div>
-
-<div class="space">20</div>
-<div class="space">11</div>
-
-<div class="space">19</div>
-<div class="space">18</div>
-<div class="space">17</div>
-<div class="space">16</div>
-<div class="space">15</
+<div class="space">🎄<div>?</div></div>
+<div class="space">🎁<div>?</
