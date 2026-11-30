@@ -1,52 +1,161 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>My Press Your Luck Board</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holiday Risk Challenge</title>
+
 <style>
+
 body{
-    background:#111;
+    margin:0;
+    background:#07130b;
     color:white;
-    font-family:Arial,sans-serif;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+h1{
+    text-align:center;
+    color:gold;
+    margin-top:20px;
+}
+
+.game-container{
+    width:1200px;
+    margin:20px auto;
+    display:flex;
+    gap:20px;
 }
 
 .board{
-    width:800px;
-    margin:20px auto;
     display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:10px;
+    grid-template-columns: repeat(6,120px);
+    grid-template-rows: repeat(6,120px);
+    gap:8px;
 }
 
 .space{
-    height:100px;
     border:3px solid gold;
+    border-radius:12px;
     display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:8px;
+    font-weight:bold;
+}
+
+.good{
+    background:#107c10;
+}
+
+.risk{
+    background:#ffb900;
+    color:black;
+}
+
+.whammy{
+    background:#d13438;
+}
+
+.center{
+    grid-column:2 / span 4;
+    grid-row:2 / span 4;
+
+    background:#14291b;
+    border:4px solid gold;
+    border-radius:20px;
+
+    display:flex;
+    flex-direction:column;
     justify-content:center;
     align-items:center;
+
     text-align:center;
-    background:#222;
-    transition:.2s;
+    padding:20px;
+}
+
+.spin-btn{
+    margin-top:20px;
+    padding:15px 35px;
+    font-size:24px;
+    font-weight:bold;
+    background:gold;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.sidebar{
+    width:280px;
+}
+
+.panel{
+    background:#14291b;
+    border:3px solid gold;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.player-row{
+    display:flex;
+    justify-content:space-between;
+    margin:8px 0;
 }
 
 .active{
-    background:yellow;
-    color:black;
-    box-shadow:0 0 25px yellow;
+    box-shadow:
+      0 0 10px #fff,
+      0 0 20px #ffe600,
+      0 0 40px #ffe600;
 }
+
 </style>
 </head>
+
 <body>
 
-<h1 style="text-align:center">Custom Luck Board</h1>
+<h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
+
+<div class="game-container">
 
 <div class="board">
-    <div class="space">SPACE 1</div>
-    <div class="space">SPACE 2</div>
-    <div class="space">SPACE 3</div>
-    <div class="space">WHAMMY</div>
-    <div class="space">SPACE 5</div>
-    <div class="space">SPACE 6</div>
+
+<div class="space good">🎁 Stocking Stuffer</div>
+<div class="space good">🍬 Candy Cane Bonus</div>
+<div class="space good">🎄 Holiday Cheer</div>
+<div class="space whammy">👹 Compliance Gremlin</div>
+<div class="space good">🦌 Reindeer Rally</div>
+<div class="space good">🎅 Santa Bonus</div>
+
+<div class="space risk">📋 Missing Documentation</div>
+
+<div class="center">
+<h2>🎄 Holiday Risk Challenge 🎄</h2>
+
+<p><strong>Current Player</strong></p>
+<p id="currentPlayer">None Selected</p>
+
+<p><strong>Score</strong></p>
+<p id="currentScore">0</p>
+
+<p><strong>Spins</strong></p>
+<p id="currentSpins">0</p>
+
+<button class="spin-btn">SPIN</button>
 </div>
 
-</body>
-</html>
+<div class="space good">🛷 Sleigh Ride</div>
+
+<div class="space whammy">📚 Regulatory Elf</div>
+<div class="space good">❄️ Winter Wonderland</div>
+
+<div class="space risk">📖 Policy Exception</div>
+
+<div class="space good">🕎 Festival of Lights</div>
+
+<div class="space good">🕯️ Kwanzaa Celebration</div>
+
+<div class="space whammy">⚠️ Risk Monster</div>
+<div class="space
