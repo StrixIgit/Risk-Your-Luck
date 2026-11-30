@@ -1,1 +1,849 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Holiday Risk Challenge</title><style>body{font-family:Arial;background:#032;color:#fff;margin:0} .wrap{display:flex;height:100vh}.board{flex:1;padding:20px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.space,.center{border:2px solid gold;border-radius:12px;display:flex;align-items:center;justify-content:center;min-height:90px}.space{background:#175a1d}.center{grid-column:2/span 4;grid-row:2/span 4;flex-direction:column;background:#083}.side{width:320px;padding:15px;border-left:2px solid gold}.player{padding:6px;border-bottom:1px solid #555}</style></head><body><div class="wrap"><div class="board" id="board"><div class="center"><h2>Holiday Risk Challenge</h2><input id="pname" placeholder="Player name"><button onclick="addPlayer()">Add Player</button><p id="current">No player selected</p><button onclick="spin()">SPIN</button></div></div><div class="side"><h3>Leaderboard</h3><div id="players"></div></div></div><script>const outcomes=['Stocking Stuffer +250','Bonus Spin','Compliance Gremlin','Lose Spin'];let players=[];let current=0;function addPlayer(){let n=document.getElementById('pname').value;if(!n)return;players.push({name:n,score:0,spins:0});render();}function render(){let d=document.getElementById('players');d.innerHTML='';players.forEach((p,i)=>{d.innerHTML+=`<div class=player onclick="current=${i};sel()">${p.name} | Score:${p.score} | Spins:${p.spins} <button onclick="event.stopPropagation();players[${i}].spins++;render()">+Spin</button></div>`});sel();}function sel(){if(players[current])document.getElementById('current').innerText=players[current].name;}function spin(){if(!players[current])return;alert(outcomes[Math.floor(Math.random()*outcomes.length)]);}for(let i=0;i<24;i++){let s=document.createElement('div');s.className='space';s.textContent='🎄 MYSTERY';board.insertBefore(s,board.firstChild);}</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Holiday Risk Challenge</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+
+    margin:0;
+    padding:0;
+
+    background:
+    linear-gradient(
+        to bottom,
+        #032b1f,
+        #02150f
+    );
+
+    color:white;
+
+    font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+    overflow-x:hidden;
+}
+
+h1{
+
+    text-align:center;
+
+    color:gold;
+
+    margin-top:15px;
+    margin-bottom:15px;
+}
+
+#app{
+
+    display:flex;
+
+    gap:20px;
+
+    padding:15px;
+
+    justify-content:center;
+}
+
+#boardContainer{
+
+    width:1100px;
+    height:700px;
+
+    position:relative;
+
+    border:4px solid gold;
+
+    border-radius:20px;
+
+    background:#062116;
+
+    overflow:hidden;
+}
+
+.centerPanel{
+
+    position:absolute;
+
+    left:250px;
+    top:150px;
+
+    width:600px;
+    height:350px;
+
+    background:#0b3b29;
+
+    border:4px solid gold;
+
+    border-radius:25px;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+
+    z-index:5;
+}
+
+.centerPanel h2{
+
+    color:gold;
+    margin-bottom:8px;
+}
+
+.spinButton{
+
+    margin-top:18px;
+
+    padding:14px 40px;
+
+    font-size:24px;
+    font-weight:bold;
+
+    border:none;
+    border-radius:12px;
+
+    background:gold;
+
+    cursor:pointer;
+}
+
+.spinButton:hover{
+
+    background:#ffe14f;
+}
+
+.space{
+
+    position:absolute;
+
+    width:120px;
+    height:95px;
+
+    border:3px solid gold;
+
+    border-radius:12px;
+
+    background:#146b2e;
+
+    display:flex;
+    flex-direction:column;
+
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    font-weight:bold;
+
+    transition:.15s;
+}
+
+.space.active{
+
+    box-shadow:
+    0 0 15px white,
+    0 0 30px gold,
+    0 0 60px gold;
+
+    transform:scale(1.08);
+}
+
+.space.good{
+
+    background:#146b2e;
+}
+
+.space.risk{
+
+    background:#e0ad00;
+    color:black;
+}
+
+.space.whammy{
+
+    background:#b22222;
+}
+
+#sidebar{
+
+    width:340px;
+}
+
+.panel{
+
+    background:#0b3b29;
+
+    border:3px solid gold;
+
+    border-radius:15px;
+
+    padding:15px;
+
+    margin-bottom:15px;
+}
+
+.panel h3{
+
+    margin-top:0;
+
+    color:gold;
+}
+
+input,
+select{
+
+    width:100%;
+
+    padding:10px;
+
+    margin-bottom:10px;
+}
+
+button{
+
+    padding:8px 12px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+.playerRow{
+
+    border-bottom:1px solid #22553f;
+
+    padding:8px 0;
+}
+
+#snow{
+
+    position:fixed;
+
+    inset:0;
+
+    pointer-events:none;
+
+    z-index:1;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
+
+<div id="app">
+
+    <div id="boardContainer">
+
+        <div id="snow"></div>
+
+        <div class="centerPanel">
+
+            <h2>Holiday Risk Challenge</h2>
+
+            <div id="currentPlayer">
+                Current Player: None
+            </div>
+
+            <br>
+
+            <div id="currentScore">
+                Score: 0
+            </div>
+
+            <br>
+
+            <div id="currentSpins">
+                Spins: 0
+            </div>
+
+            <button
+                id="spinButton"
+                class="spinButton">
+
+                SPIN
+
+            </button>
+
+            <div id="resultText">
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="sidebar">
+
+        <div class="panel">
+
+            <h3>Player Controls</h3>
+
+            <input
+                id="playerName"
+                placeholder="Enter player name">
+
+            <button id="addPlayer">
+
+                Add Player
+
+            </button>
+
+            <hr>
+
+            <select id="playerSelect">
+
+            </select>
+
+            <button id="plusSpin">
+
+                + Spin
+
+            </button>
+
+            <button id="minusSpin">
+
+                - Spin
+
+            </button>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Leaderboard</h3>
+
+            <div id="leaderboard">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// PART 2 STARTS HERE NEXT
+
+console.log(
+// =========================
+// GAME DATA
+// =========================
+
+const players = [];
+
+let currentPlayer = -1;
+
+const boardSpaces = [
+
+{
+type:"good",
+name:"🎁 Stocking Stuffer",
+value:250
+},
+
+{
+type:"good",
+name:"🍬 Candy Cane Bonus",
+value:500
+},
+
+{
+type:"good",
+name:"🎄 Holiday Cheer",
+value:500
+},
+
+{
+type:"whammy",
+name:"👹 Compliance Gremlin"
+},
+
+{
+type:"good",
+name:"🦌 Reindeer Rally",
+value:1000
+},
+
+{
+type:"good",
+name:"🎅 Santa Bonus",
+value:1000
+},
+
+{
+type:"risk",
+name:"📋 Lose Spin"
+},
+
+{
+type:"good",
+name:"🛷 Sleigh Ride",
+value:1250
+},
+
+{
+type:"good",
+name:"❄️ Winter Wonderland",
+value:1500
+},
+
+{
+type:"good",
+name:"🕎 Festival of Lights",
+value:1500
+},
+
+{
+type:"whammy",
+name:"📚 Regulatory Elf"
+},
+
+{
+type:"risk",
+name:"📖 Lose Half Points"
+},
+
+{
+type:"good",
+name:"🕯️ Kwanzaa Celebration",
+value:1500
+},
+
+{
+type:"whammy",
+name:"⚠️ Risk Monster"
+},
+
+{
+type:"good",
+name:"⭐ North Star Bonus",
+value:2000
+},
+
+{
+type:"risk",
+name:"📨 Regulatory Inquiry"
+},
+
+{
+type:"good",
+name:"🎄 Christmas Miracle",
+value:2500
+},
+
+{
+type:"good",
+name:"🏭 Santa's Workshop",
+value:3000
+},
+
+{
+type:"whammy",
+name:"📄 Procedure Goblin"
+},
+
+{
+type:"good",
+name:"💰 Holiday Jackpot",
+value:4000
+},
+
+{
+type:"risk",
+name:"🔀 Move 2 Spaces"
+},
+
+{
+type:"good",
+name:"🎁 Bonus Spin",
+value:1000,
+spin:1
+},
+
+{
+type:"whammy",
+name:"👹 Compliance Krampus"
+},
+
+{
+type:"good",
+name:"🎉 Holiday Surprise",
+value:750
+}
+
+];
+
+// =========================
+// CREATE BOARD
+// =========================
+
+const board =
+document.getElementById(
+"boardContainer"
+);
+
+const boardElements = [];
+
+const positions = [];
+
+// top row
+
+for(let i=0;i<6;i++){
+
+positions.push({
+left:20+(i*140),
+top:20
+});
+
+}
+
+// right side
+
+for(let i=1;i<=6;i++){
+
+positions.push({
+left:920,
+top:20+(i*95)
+});
+
+}
+
+// bottom row
+
+for(let i=5;i>=0;i--){
+
+positions.push({
+left:20+(i*140),
+top:590
+});
+
+}
+
+// left side
+
+for(let i=5;i>=1;i--){
+
+positions.push({
+left:20,
+top:20+(i*95)
+});
+
+}
+
+// create spaces
+
+boardSpaces.forEach((space,index)=>{
+
+const div =
+document.createElement("div");
+
+div.className =
+"space";
+
+div.style.left =
+positions[index].left+
+"px";
+
+div.style.top =
+positions[index].top+
+"px";
+
+div.innerHTML =
+
+`
+<div>
+🎄
+</div>
+
+<div>
+MYSTERY
+</div>
+`;
+
+board.appendChild(div);
+
+boardElements.push(div);
+
+});
+
+// =========================
+// PLAYER MANAGEMENT
+// =========================
+
+document
+.getElementById(
+"addPlayer"
+)
+.addEventListener(
+"click",
+addPlayer
+);
+
+document
+.getElementById(
+"playerSelect"
+)
+.addEventListener(
+"change",
+selectPlayer
+);
+
+document
+.getElementById(
+"plusSpin"
+)
+.addEventListener(
+"click",
+()=>{
+changeSpin(1);
+}
+);
+
+document
+.getElementById(
+"minusSpin"
+)
+.addEventListener(
+"click",
+()=>{
+changeSpin(-1);
+}
+);
+
+function addPlayer(){
+
+if(players.length >= 15){
+
+alert(
+"Maximum 15 players."
+);
+
+return;
+}
+
+const name =
+
+document
+.getElementById(
+"playerName"
+)
+.value
+.trim();
+
+if(name === "")
+return;
+
+players.push({
+
+name:name,
+score:0,
+spins:0
+
+});
+
+document
+.getElementById(
+"playerName"
+)
+.value="";
+
+refreshPlayers();
+
+}
+
+function refreshPlayers(){
+
+const select =
+
+document
+.getElementById(
+"playerSelect"
+);
+
+select.innerHTML="";
+
+players.forEach(
+(player,index)=>{
+
+const option =
+document
+.createElement(
+"option"
+);
+
+option.value =
+index;
+
+option.textContent =
+player.name;
+
+select.appendChild(
+option
+);
+
+}
+);
+
+updateLeaderboard();
+
+}
+
+function selectPlayer(){
+
+currentPlayer =
+
+parseInt(
+
+document
+.getElementById(
+"playerSelect"
+)
+.value
+
+);
+
+updateCurrentPlayer();
+
+}
+
+function updateCurrentPlayer(){
+
+if(
+currentPlayer < 0 ||
+!players[currentPlayer]
+){
+return;
+}
+
+const p =
+players[currentPlayer];
+
+document
+.getElementById(
+"currentPlayer"
+)
+innerHTML =
+"Current Player: "+
+p.name;
+
+document
+.getElementById(
+"currentScore"
+)
+innerHTML =
+"Score: "+
+p.score;
+
+document
+.getElementById(
+"currentSpins"
+)
+innerHTML =
+"Spins: "+
+p.spins;
+
+}
+
+function changeSpin(value){
+
+if(
+currentPlayer < 0
+)return;
+
+players[currentPlayer]
+.spins =
+
+Math.max(
+
+0,
+
+players[currentPlayer]
+.spins + value
+
+);
+
+updateCurrentPlayer();
+
+updateLeaderboard();
+
+}
+
+function updateLeaderboard(){
+
+const leaderboard =
+
+document
+.getElementById(
+"leaderboard"
+);
+
+leaderboard.innerHTML="";
+
+const sorted =
+
+[...players]
+
+.sort(
+(a,b)=>
+b.score-a.score
+);
+
+sorted.forEach(player=>{
+
+const div =
+
+document
+.createElement(
+"div"
+);
+
+div.className =
+"playerRow";
+
+div.innerHTML =
+
+`
+<strong>
+${player.name}
+</strong>
+
+<br>
+
+Score:
+${player.score}
+
+<br>
+
+Spins:
+${player.spins}
+`;
+
+leaderboard.appendChild(
+div
+);
+
+});
+
+}
