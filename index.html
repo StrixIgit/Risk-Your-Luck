@@ -847,3 +847,788 @@ div
 });
 
 }
+
+// =========================
+// SPIN ENGINE
+// =========================
+
+let spinning = false;
+
+document
+.getElementById(
+"spinButton"
+)
+.addEventListener(
+"click",
+spinBoard
+);
+
+function spinBoard(){
+
+if(spinning)
+return;
+
+if(currentPlayer < 0){
+
+alert(
+"Select a player first."
+);
+
+return;
+}
+
+const player =
+players[currentPlayer];
+
+if(player.spins < 1){
+
+alert(
+"This player has no spins."
+);
+
+return;
+}
+
+player.spins--;
+
+updateCurrentPlayer();
+
+spinning = true;
+
+let currentIndex = 0;
+
+let steps =
+
+40 +
+
+Math.floor(
+Math.random()*25
+);
+
+let speed = 45;
+
+function animate(){
+
+boardElements.forEach(
+space=>
+space.classList.remove(
+"active"
+)
+);
+
+boardElements[
+currentIndex
+]
+.classList.add(
+"active"
+);
+
+currentIndex++;
+
+if(
+currentIndex >=
+boardElements.length
+){
+currentIndex = 0;
+}
+
+steps--;
+
+if(steps > 0){
+
+if(steps < 12){
+
+speed += 25;
+
+}
+
+setTimeout(
+animate,
+speed
+);
+
+}
+else{
+
+const winningIndex =
+
+currentIndex === 0
+?
+boardElements.length-1
+:
+currentIndex-1;
+
+const outcome =
+
+boardSpaces[
+winningIndex
+];
+
+applyOutcome(
+outcome,
+winningIndex
+);
+
+spinning = false;
+
+}
+
+}
+
+animate();
+
+}
+
+// =========================
+// APPLY OUTCOMES
+// =========================
+
+function applyOutcome(
+outcome,
+position
+){
+
+const player =
+players[currentPlayer];
+
+boardElements[position]
+.classList.remove(
+"good",
+"risk",
+"whammy"
+);
+
+boardElements[position]
+.classList.add(
+outcome.type
+);
+
+boardElements[position]
+.innerHTML =
+
+`
+<div>
+
+${outcome.name}
+
+</div>
+`;
+
+let message = "";
+
+if(outcome.type === "good"){
+
+player.score +=
+outcome.value || 0;
+
+if(outcome.spin){
+
+player.spins +=
+outcome.spin;
+
+}
+
+message =
+outcome.name;
+
+}
+
+// =========================
+// RISK SPACES
+// =========================
+
+if(outcome.type === "risk"){
+
+if(
+outcome.name.includes(
+"Lose Spin"
+)
+){
+
+player.spins =
+
+Math.max(
+0,
+player.spins - 1
+);
+
+message =
+"Lost a spin!";
+
+}
+
+else if(
+outcome.name.includes(
+"Lose Half"
+)
+){
+
+player.score =
+
+Math.floor(
+player.score / 2
+);
+
+message =
+"Lost half your points!";
+
+}
+
+else if(
+outcome.name.includes(
+"Regulatory Inquiry"
+)
+){
+
+player.score =
+
+Math.max(
+0,
+player.score - 1500
+);
+
+message =
+"Regulatory Inquiry: -1500";
+
+}
+
+else if(
+outcome.name.includes(
+"Move 2 Spaces"
+)
+){
+
+message =
+"Move 2 Spaces!";
+
+let newPosition =
+
+(position + 2)
+%
+boardSpaces.length;
+
+setTimeout(()=>{
+
+applyOutcome(
+boardSpaces[
+newPosition
+],
+newPosition
+);
+
+},1200);
+
+}
+
+}
+
+// =========================
+// WHAMMIES
+// =========================
+
+if(outcome.type === "whammy"){
+
+player.score = 0;
+
+if(
+outcome.name.includes(
+"Krampus"
+)
+){
+
+player.spins =
+
+Math.max(
+0,
+player.spins - 1
+);
+
+}
+
+message =
+
+"👹 WHAMMY! " +
+outcome.name +
+"<br><br>ALL POINTS LOST!";
+
+alert(
+"WHAMMY!\n\n" +
+outcome.name +
+"\n\nALL POINTS LOST!"
+);
+
+}
+
+// =========================
+// UPDATE SCREEN
+// =========================
+
+document
+.getElementById(
+"resultText"
+)
+.innerHTML =
+
+`
+<h3>
+${outcome.name}
+</h3>
+
+<div>
+
+${message}
+
+</div>
+`;
+
+updateCurrentPlayer();
+
+updateLeaderboard();
+
+}
+
+// =========================
+// SIMPLE SNOW EFFECT
+// =========================
+
+const snow =
+document.getElementById(
+"snow"
+);
+
+for(let i=0;i<100;i++){
+
+const flake =
+
+document.createElement(
+"div"
+);
+
+flake.style.position =
+"absolute";
+
+flake.style.width =
+"4px";
+
+flake.style.height =
+"4px";
+
+flake.style.background =
+"white";
+
+flake.style.borderRadius =
+"50%";
+
+flake.style.left =
+Math.random()*100 + "%";
+
+flake.style.top =
+Math.random()*100 + "%";
+
+flake.style.opacity =
+Math.random();
+
+snow.appendChild(
+flake
+);
+
+}
+
+console.log(
+"Part 3 Loaded"
+);
+
+    
+// =========================
+// ROUND TRACKING
+// =========================
+
+let currentRound = 1;
+
+const roundDisplay =
+document.createElement("div");
+
+roundDisplay.style.marginTop = "10px";
+
+roundDisplay.innerHTML =
+"<strong>Round 1 of 3</strong>";
+
+document
+.querySelector(".centerPanel")
+.appendChild(roundDisplay);
+
+function nextRound(){
+
+if(currentRound < 3){
+
+currentRound++;
+
+roundDisplay.innerHTML =
+"<strong>Round "
++
+currentRound
++
+" of 3</strong>";
+
+}
+
+}
+
+// =========================
+// NEW GAME BUTTON
+// =========================
+
+const resetButton =
+document.createElement("button");
+
+resetButton.innerHTML =
+"NEW GAME";
+
+resetButton.style.marginTop =
+"10px";
+
+document
+.querySelector(".centerPanel")
+.appendChild(resetButton);
+
+resetButton.addEventListener(
+"click",
+newGame
+);
+
+function newGame(){
+
+if(
+!confirm(
+"Start a new game?"
+)
+){
+return;
+}
+
+players.forEach(player=>{
+
+player.score = 0;
+player.spins = 0;
+
+});
+
+currentRound = 1;
+
+roundDisplay.innerHTML =
+"<strong>Round 1 of 3</strong>";
+
+document
+.getElementById(
+"resultText"
+)
+.innerHTML = "";
+
+updateCurrentPlayer();
+updateLeaderboard();
+
+boardElements.forEach(space=>{
+
+space.classList.remove(
+"good",
+"risk",
+"whammy",
+"active"
+);
+
+space.innerHTML =
+
+`
+<div>🎄</div>
+<div>MYSTERY</div>
+`;
+
+});
+
+}
+
+// =========================
+// POPUP WINDOW
+// =========================
+
+const popup =
+document.createElement("div");
+
+popup.id = "gamePopup";
+
+popup.style.position = "fixed";
+popup.style.inset = "0";
+popup.style.background =
+"rgba(0,0,0,.85)";
+popup.style.display = "none";
+popup.style.zIndex = "9999";
+popup.style.alignItems = "center";
+popup.style.justifyContent = "center";
+
+document.body.appendChild(
+popup
+);
+
+const popupCard =
+document.createElement("div");
+
+popupCard.style.background =
+"#062116";
+
+popupCard.style.border =
+"4px solid gold";
+
+popupCard.style.borderRadius =
+"20px";
+
+popupCard.style.padding =
+"30px";
+
+popupCard.style.textAlign =
+"center";
+
+popupCard.style.maxWidth =
+"600px";
+
+popup.appendChild(
+popupCard
+);
+
+function showPopup(
+title,
+message,
+icon
+){
+
+popup.style.display =
+"flex";
+
+popupCard.innerHTML =
+`
+<h1>${icon}</h1>
+
+<h2>${title}</h2>
+
+<p>${message}</p>
+
+<button onclick="
+document.getElementById(
+'gamePopup'
+).style.display='none'
+">
+
+CLOSE
+
+</button>
+`;
+
+}
+
+// =========================
+// OVERRIDE WHAMMY ALERTS
+// =========================
+
+function showWhammy(name){
+
+showPopup(
+
+name,
+
+"ALL POINTS LOST!",
+
+"👹"
+
+);
+
+}
+
+// =========================
+// OVERRIDE RESULT DISPLAY
+// =========================
+
+const originalApply =
+applyOutcome;
+
+applyOutcome =
+function(
+outcome,
+position
+){
+
+originalApply(
+outcome,
+position
+);
+
+if(
+outcome.type ===
+"good"
+){
+
+showPopup(
+
+outcome.name,
+
+"Holiday bonus awarded!",
+
+"🎁"
+
+);
+
+}
+
+if(
+outcome.type ===
+"risk"
+){
+
+showPopup(
+
+outcome.name,
+
+"Risk event triggered!",
+
+"⚠️"
+
+);
+
+}
+
+if(
+outcome.type ===
+"whammy"
+){
+
+showWhammy(
+outcome.name
+);
+
+}
+
+};
+
+// =========================
+// FALLING SNOW
+// =========================
+
+for(
+let i=0;
+i<50;
+i++
+){
+
+const flake =
+document.createElement(
+"div"
+);
+
+flake.style.position =
+"absolute";
+
+flake.style.width =
+"6px";
+
+flake.style.height =
+"6px";
+
+flake.style.background =
+"white";
+
+flake.style.borderRadius =
+"50%";
+
+flake.style.left =
+Math.random()*100 + "%";
+
+flake.style.top =
+Math.random()*100 + "%";
+
+flake.style.opacity =
+".8";
+
+flake.style.animation =
+`snowFall ${
+5 + Math.random()*10
+}s linear infinite`;
+
+snow.appendChild(
+flake
+);
+
+}
+
+const snowStyle =
+document.createElement(
+"style"
+);
+
+snowStyle.innerHTML =
+
+`
+@keyframes snowFall{
+
+0%{
+transform:
+translateY(-20px);
+}
+
+100%{
+transform:
+translateY(900px);
+}
+
+}
+`;
+
+document.head.appendChild(
+snowStyle
+);
+
+// =========================
+// CHRISTMAS LIGHTS
+// =========================
+
+boardElements.forEach(
+(
+space,
+index
+)=>{
+
+const colors = [
+
+"red",
+"green",
+"gold",
+"blue"
+
+];
+
+space.style.boxShadow =
+`
+0 0 10px
+${colors[
+index %
+colors.length
+]}
+`;
+
+}
+);
+
+// =========================
+// GAME READY
+// =========================
+
+console.log(
+"Part 4 Loaded"
+);
+
+showPopup(
+
+"🎄 Holiday Risk Challenge",
+
+"Game Ready!",
+
+"🎅"
+
+);
