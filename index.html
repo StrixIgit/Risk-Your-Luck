@@ -11,27 +11,27 @@ body{
     margin:0;
     background:#021b12;
     color:white;
-    font-family:Arial, sans-serif;
+    font-family:Arial,sans-serif;
+    text-align:center;
 }
 
 h1{
-    text-align:center;
     color:gold;
     margin:20px 0;
 }
 
 .board{
-    width:900px;
-    margin:0 auto;
+    width:1000px;
+    margin:auto;
     display:grid;
-    grid-template-columns:repeat(6, 1fr);
+    grid-template-columns:repeat(6,1fr);
     gap:8px;
 }
 
 .space{
-    background:#0f6d1f;
+    background:#107c10;
     border:3px solid gold;
-    border-radius:10px;
+    border-radius:12px;
     min-height:100px;
 
     display:flex;
@@ -39,57 +39,56 @@ h1{
     align-items:center;
     justify-content:center;
 
-    font-weight:bold;
     font-size:24px;
-
-    position:relative;
+    font-weight:bold;
 
     animation:twinkle 2s infinite alternate;
 }
 
-@keyframes twinkle{
+.active{
+    transform:scale(1.08);
 
-    0%{
-        box-shadow:0 0 5px gold;
-    }
-
-    100%{
-        box-shadow:
-            0 0 10px gold,
-            0 0 20px red,
-            0 0 30px green;
-    }
-
+    box-shadow:
+        0 0 10px white,
+        0 0 20px gold,
+        0 0 40px gold;
 }
 
-.space div{
-    font-size:20px;
-    margin-top:5px;
+.good{
+    background:#107c10;
+}
+
+.risk{
+    background:#ffb900;
+    color:black;
+}
+
+.whammy{
+    background:#d13438;
 }
 
 .center{
+    grid-column:2 / span 4;
+    grid-row:2 / span 4;
+
     background:#0a2b1f;
     border:4px solid gold;
     border-radius:20px;
 
-    grid-column:2 / span 4;
-    grid-row:2 / span 4;
-
     display:flex;
     flex-direction:column;
-    align-items:center;
     justify-content:center;
+    align-items:center;
 
-    text-align:center;
+    padding:20px;
 }
 
 .spin-btn{
-    margin-top:20px;
+    margin-top:15px;
     padding:15px 35px;
     font-size:24px;
     font-weight:bold;
     background:gold;
-    color:black;
     border:none;
     border-radius:10px;
     cursor:pointer;
@@ -99,46 +98,199 @@ h1{
     background:#ffe44d;
 }
 
+@keyframes twinkle{
+    from{
+        box-shadow:0 0 5px gold;
+    }
+
+    to{
+        box-shadow:
+            0 0 10px gold,
+            0 0 15px red,
+            0 0 20px green;
+    }
+}
+
+.popup{
+
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,.85);
+
+    display:none;
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:999;
+}
+
+.popup-content{
+
+    background:#222;
+    border:4px solid gold;
+    border-radius:20px;
+
+    padding:40px;
+
+    width:500px;
+}
+
 </style>
+
 </head>
 
 <body>
 
 <h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
 
-<div class="board">
-
-<div class="space">🎄<div>?</div></div>
-<div class="space">🎁<div>?</div></div>
-<div class="space">🔔<div>?</div></div>
-<div class="space">⭐<div>?</div></div>
-<div class="space">🦌<div>?</div></div>
-<div class="space">🎅<div>?</div></div>
-
-<div class="space">🎄<div>?</div></div>
+<div class="board" id="board">
 
 <div class="center">
-    <h2>🎄 Holiday Risk Challenge 🎄</h2>
 
-    <p>Current Player</p>
-    <p>None Selected</p>
+<h2>Holiday Risk Challenge</h2>
 
-    <p>Score</p>
-    <p>0</p>
+<p>Current Player</p>
+<p id="playerName">None Selected</p>
 
-    <p>Spins</p>
-    <p>0</p>
+<p>Score</p>
+<p id="scoreValue">0</p>
 
-    <button class="spin-btn">SPIN</button>
+<p>Spins</p>
+<p id="spinValue">0</p>
+
+<button id="spinBtn" class="spin-btn">
+SPIN
+</button>
+
 </div>
 
-<div class="space">🎁<div>?</div></div>
+</div>
 
-<div class="space">🔔<div>?</div></div>
-<div class="space">⭐<div>?</div></div>
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <h2 id="popupTitle"></h2>
+        <p id="popupText"></p>
+        <button onclick="closePopup()">
+            CLOSE
+        </button>
+    </div>
+</div>
 
-<div class="space">🦌<div>?</div></div>
-<div class="space">🎅<div>?</div></div>
+<script>
 
-<div class="space">🎄<div>?</div></div>
-<div class="space">🎁<div>?</
+const outcomes = [
+
+{type:"good",name:"🎁 Stocking Stuffer +250"},
+{type:"good",name:"🍬 Candy Cane Bonus +500"},
+{type:"good",name:"🎄 Holiday Cheer +500"},
+{type:"good",name:"🦌 Reindeer Rally +1000"},
+{type:"good",name:"🎅 Santa Bonus +1000"},
+{type:"good",name:"🛷 Sleigh Ride +1250"},
+{type:"good",name:"❄️ Winter Wonderland +1500"},
+{type:"good",name:"🕎 Festival of Lights +1500"},
+{type:"good",name:"🕯️ Kwanzaa Celebration +1500"},
+{type:"good",name:"⭐ North Star Bonus +2000"},
+{type:"good",name:"🎄 Christmas Miracle +2500"},
+{type:"good",name:"🏭 Santa's Workshop +3000"},
+{type:"good",name:"💰 Holiday Jackpot +4000"},
+{type:"good",name:"🎁 Bonus Spin"},
+{type:"good",name:"🎊 Holiday Surprise +750"},
+
+{type:"risk",name:"📋 Lose A Spin"},
+{type:"risk",name:"📖 Lose Half Points"},
+{type:"risk",name:"📨 Regulatory Inquiry"},
+{type:"risk",name:"🔀 Move 2 Spaces"},
+
+{type:"whammy",name:"👹 Compliance Gremlin"},
+{type:"whammy",name:"📚 Regulatory Elf"},
+{type:"whammy",name:"⚠️ Risk Monster"},
+{type:"whammy",name:"📄 Procedure Goblin"},
+{type:"whammy",name:"👹 Compliance Krampus"}
+
+];
+
+const icons = [
+"🎄",
+"🎁",
+"🔔",
+"⭐",
+"🦌",
+"🎅"
+];
+
+const board = document.getElementById("board");
+
+for(let i=0;i<24;i++){
+
+    const space = document.createElement("div");
+
+    space.className="space";
+
+    space.innerHTML=
+    icons[i % icons.length] +
+    "<div>MYSTERY</div>";
+
+    board.insertBefore(
+        space,
+        document.querySelector(".center")
+    );
+}
+
+const spaces =
+document.querySelectorAll(".space");
+
+document
+.getElementById("spinBtn")
+.addEventListener("click",spin);
+
+let spinning=false;
+
+function spin(){
+
+    if(spinning) return;
+
+    spinning=true;
+
+    let steps=
+    Math.floor(Math.random()*20)+40;
+
+    let current=0;
+
+    let speed=60;
+
+    function move(){
+
+        spaces.forEach(
+        s=>s.classList.remove("active")
+        );
+
+        spaces[current]
+        .classList.add("active");
+
+        current=
+        (current+1)%spaces.length;
+
+        steps--;
+
+        if(steps>0){
+
+            if(steps<12){
+                speed+=25;
+            }
+
+            setTimeout(
+                move,
+                speed
+            );
+
+        }else{
+
+            reveal(
+                current===0
+                ? spaces.length-1
+                : current-1
+            );
+
+            spinning
