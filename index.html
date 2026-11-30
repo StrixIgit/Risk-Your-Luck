@@ -1,61 +1,57 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Holiday Risk Challenge</title>
+<div class="board">
 
-<style>
+<div class="space">1</div>
+<div class="space">2</div>
+<div class="space">3</div>
+<div class="space">4</div>
+<div class="space">5</div>
+<div class="space">6</div>
 
-body{
-    margin:0;
-    background:#07130b;
-    color:white;
-    font-family:Arial,Helvetica,sans-serif;
-}
+<div class="space">24</div>
 
-h1{
-    text-align:center;
-    color:gold;
-    margin-top:20px;
-}
+<div class="center">
+<h2>🎄 Holiday Risk Challenge 🎄</h2>
 
-.game-container{
-    width:1200px;
-    margin:20px auto;
-    display:flex;
-    gap:20px;
-}
+<p>Current Player</p>
+<p>None Selected</p>
+
+<p>Score</p>
+<p>0</p>
+
+<p>Spins</p>
+<p>0</p>
+
+<button class="spin-btn">SPIN</button>
+</div>
+
+<div class="space">7</div>
+
+<div class="space">23</div>
+<div class="space">8</div>
+
+<div class="space">22</div>
+<div class="space">9</div>
+
+<div class="space">21</div>
+<div class="space">10</div>
+
+<div class="space">20</div>
+<div class="space">11</div>
+
+<div class="space">19</div>
+<div class="space">18</div>
+<div class="space">17</div>
+<div class="space">16</div>
+<div class="space">15</div>
+<div class="space">14</div>
+
+</div>
 
 .board{
     display:grid;
     grid-template-columns: repeat(6,120px);
     grid-template-rows: repeat(6,120px);
     gap:8px;
-}
-
-.space{
-    border:3px solid gold;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:8px;
-    font-weight:bold;
-}
-
-.good{
-    background:#107c10;
-}
-
-.risk{
-    background:#ffb900;
-    color:black;
-}
-
-.whammy{
-    background:#d13438;
 }
 
 .center{
@@ -72,90 +68,4 @@ h1{
     align-items:center;
 
     text-align:center;
-    padding:20px;
 }
-
-.spin-btn{
-    margin-top:20px;
-    padding:15px 35px;
-    font-size:24px;
-    font-weight:bold;
-    background:gold;
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-}
-
-.sidebar{
-    width:280px;
-}
-
-.panel{
-    background:#14291b;
-    border:3px solid gold;
-    border-radius:15px;
-    padding:15px;
-    margin-bottom:15px;
-}
-
-.player-row{
-    display:flex;
-    justify-content:space-between;
-    margin:8px 0;
-}
-
-.active{
-    box-shadow:
-      0 0 10px #fff,
-      0 0 20px #ffe600,
-      0 0 40px #ffe600;
-}
-
-</style>
-</head>
-
-<body>
-
-<h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
-
-<div class="game-container">
-
-<div class="board">
-
-<div class="space good">🎁 Stocking Stuffer</div>
-<div class="space good">🍬 Candy Cane Bonus</div>
-<div class="space good">🎄 Holiday Cheer</div>
-<div class="space whammy">👹 Compliance Gremlin</div>
-<div class="space good">🦌 Reindeer Rally</div>
-<div class="space good">🎅 Santa Bonus</div>
-
-<div class="space risk">📋 Missing Documentation</div>
-
-<div class="center">
-<h2>🎄 Holiday Risk Challenge 🎄</h2>
-
-<p><strong>Current Player</strong></p>
-<p id="currentPlayer">None Selected</p>
-
-<p><strong>Score</strong></p>
-<p id="currentScore">0</p>
-
-<p><strong>Spins</strong></p>
-<p id="currentSpins">0</p>
-
-<button class="spin-btn">SPIN</button>
-</div>
-
-<div class="space good">🛷 Sleigh Ride</div>
-
-<div class="space whammy">📚 Regulatory Elf</div>
-<div class="space good">❄️ Winter Wonderland</div>
-
-<div class="space risk">📖 Policy Exception</div>
-
-<div class="space good">🕎 Festival of Lights</div>
-
-<div class="space good">🕯️ Kwanzaa Celebration</div>
-
-<div class="space whammy">⚠️ Risk Monster</div>
-<div class="space
