@@ -1,246 +1,1479 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Holiday Risk Challenge</title>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --deep-red: #7f1d1d;
+      --green: #166534;
+      --gold: #facc15;
+      --cream: #fff7df;
+      --ink: #172e25;
+      --festive-font: "Comic Sans MS", "Segoe Print", cursive;
+    }
 
-<title>Holiday Risk Challenge</title>
+    * { box-sizing: border-box; }
 
-<style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--festive-font);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(255,255,255,.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,.12) 0 2px, transparent 3px),
+        linear-gradient(135deg, #9f1239 0%, #991b1b 35%, #166534 100%);
+      background-size: 55px 55px, 75px 75px, auto;
+    }
 
-body{
-    margin:0;
-    background:#032b1f;
-    color:white;
-    font-family:Arial,sans-serif;
-}
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 20%, rgba(0,0,0,.25) 100%);
+    }
 
-h1{
-    text-align:center;
-    color:gold;
-}
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(620px, 1fr) 330px;
+      gap: 18px;
+      padding: 18px;
+    }
 
-#app{
-    display:flex;
-    gap:20px;
-    padding:20px;
-}
+    .game-panel, .leaderboard {
+      border: 5px solid #facc15;
+      border-radius: 18px;
+      background: rgba(255, 247, 223, .97);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    }
 
-#board{
-    position:relative;
-    width:1050px;
-    height:700px;
+    .game-panel {
+      min-height: calc(100vh - 36px);
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      grid-template-rows: auto 1fr auto;
+    }
 
-    border:4px solid gold;
-    border-radius:20px;
+    .title {
+      grid-column: 1 / -1;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      color: white;
+      text-align: center;
+      background: #102b40;
+      border-bottom: 4px solid #facc15;
+      border-radius: 11px 11px 0 0;
+    }
 
-    background:#062116;
-}
+    .title h1 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 43px);
+      letter-spacing: 1px;
+    }
 
-.space{
+    .title-banner {
+      display: block;
+      width: min(100%, 960px);
+      height: auto;
+      margin: 0 auto;
+    }
 
-    position:absolute;
+    .controls {
+      grid-row: 2 / 4;
+      padding: 16px 12px;
+      border-right: 3px solid #e7c96a;
+      background: linear-gradient(180deg, #fffaf0, #f7edcf);
+    }
 
-    width:120px;
-    height:90px;
+    .control-group {
+      border: 2px solid #b7a66d;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      background: white;
+    }
 
-    border:3px solid gold;
-    border-radius:12px;
+    .control-group h3 {
+      margin: 0 0 8px;
+      color: var(--red);
+      font-size: 16px;
+      text-transform: uppercase;
+    }
 
-    background:#146b2e;
+    input, button {
+      font: inherit;
+    }
 
-    display:flex;
-    flex-direction:column;
+    input, select {
+      width: 100%;
+      height: 38px;
+      padding: 7px 9px;
+      border: 2px solid #cabd92;
+      border-radius: 7px;
+      background: #fffdf7;
+      color: var(--ink);
+    }
 
-    align-items:center;
-    justify-content:center;
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
-    font-weight:bold;
-}
+    .btn {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 4px 0 rgba(0,0,0,.25);
+      transition: transform .08s, filter .2s;
+    }
 
-.center{
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+    .btn-add { background: var(--green); }
+    .btn-award { background: #1d4ed8; }
+    .btn-spin { background: var(--red); font-size: 18px; min-height: 54px; }
+    .btn-reset { background: #475569; }
 
-    position:absolute;
+    .status {
+      min-height: 48px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.25;
+    }
 
-    width:500px;
-    height:300px;
+    .board-wrap {
+      position: relative;
+      min-height: min(82vh, 780px);
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      overflow: hidden;
+    }
 
-    left:275px;
-    top:200px;
+    .board {
+      position: relative;
+      width: min(82vh, 760px);
+      max-width: 96%;
+      aspect-ratio: 1;
+    }
 
-    border:4px solid gold;
-    border-radius:20px;
+    .space {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      text-align: center;
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.05;
+      box-shadow: 0 5px 12px rgba(0,0,0,.28);
+      transition: filter .2s, transform .2s, width .2s, height .2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      border-color: #fff3bd;
+      background: linear-gradient(145deg, #15803d, #991b1b 58%, #14532d);
+      text-shadow: 0 1px 3px rgba(0,0,0,.65);
+      overflow: hidden;
+    }
 
-    background:#0a3a28;
+    .space-icon { font-size: 24px; line-height: 1; }
+    .space-mystery { font-family: var(--festive-font); font-size: 10px; letter-spacing: .7px; }
+    .space.active { filter: brightness(1.35); z-index: 4; }
+    .space.revealed {
+      width: 210px;
+      height: 180px;
+      z-index: 10;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fff7df, #facc15);
+      border: 3px solid #fff;
+      color: #172e25;
+      text-shadow: none;
+      box-shadow: 0 0 30px #facc15, 0 7px 18px rgba(0,0,0,.5);
+      font-size: 10px;
+      padding: 5px;
+      animation: chosen-pop .38s cubic-bezier(.16,.85,.25,1) both;
+    }
+    .space.revealed .space-icon { font-size: 38px; }
+    .space.revealed .space-mystery { display: none; }
+    .space-outcome-name { font-size: 16px; font-weight: 900; line-height: 1.05; }
+    .space-outcome-effect { font-size: 15px; font-weight: 800; color: #7f1d1d; }
+    .space.flash { animation: tile-flash .28s ease-in-out 3; }
 
-    display:flex;
-    flex-direction:column;
+    @keyframes chosen-pop {
+      from { opacity: .7; transform: translate(-50%, -50%) scale(.78); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
 
-    align-items:center;
-    justify-content:center;
-}
+    @keyframes tile-flash {
+      50% { filter: brightness(2.2); transform: translate(-50%, -50%) scale(1.2); box-shadow: 0 0 36px #fff; }
+    }
 
-#sidebar{
-    width:300px;
-}
+    .wheel-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 320px;
+      height: 320px;
+      transform: translate(-50%, -50%);
+      border: 10px solid #facc15;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde68a 0 67%, #166534 68% 100%);
+      box-shadow: 0 10px 24px rgba(0,0,0,.35), inset 0 0 20px rgba(255,255,255,.8);
+    }
 
-.panel{
+    .wheel-center::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -30px;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 35px solid #991b1b;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,.35));
+    }
 
-    border:3px solid gold;
-    border-radius:12px;
+    .spin-center-button {
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      border: 8px solid #fff9e8;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--deep-red);
+      text-align: center;
+      background: radial-gradient(circle at 38% 30%, #fff 0 5%, #fffdf5 46%, #fde68a 100%);
+      box-shadow: inset 0 0 24px rgba(120,72,0,.2), 0 4px 12px rgba(0,0,0,.28);
+      cursor: pointer;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+    }
 
-    padding:15px;
-    margin-bottom:15px;
+    .spin-center-button:not(:disabled):hover {
+      transform: scale(1.035);
+      filter: brightness(1.04);
+      box-shadow: inset 0 0 24px rgba(120,72,0,.2), 0 0 24px rgba(250,204,21,.9);
+    }
 
-    background:#0a3a28;
-}
+    .spin-center-button:focus-visible {
+      outline: 5px solid #1d4ed8;
+      outline-offset: 3px;
+    }
 
-.panel h3{
-    color:gold;
-    margin-top:0;
-}
+    .spin-center-button:disabled {
+      cursor: not-allowed;
+      filter: saturate(.72);
+    }
 
-</style>
+    .center-turn {
+      display: block;
+      max-width: 100%;
+      color: var(--deep-red);
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 900;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
 
+    .center-action {
+      display: block;
+      color: #b91c1c;
+      font-family: var(--festive-font);
+      font-size: clamp(38px, 5vw, 58px);
+      font-weight: 1000;
+      line-height: .95;
+      text-shadow: 0 3px 0 #facc15, 0 6px 10px rgba(0,0,0,.2);
+    }
+
+    .center-spins {
+      display: block;
+      max-width: 100%;
+      color: #166534;
+      font-size: clamp(13px, 1.6vw, 17px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .center-turn strong {
+      color: var(--deep-red);
+      font-size: inherit;
+    }
+
+    .players-on-board {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .board-token {
+      position: absolute;
+      z-index: 8;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border: 2px solid white;
+      border-radius: 50%;
+      color: white;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 5px rgba(0,0,0,.5);
+      transition: left .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .leaderboard {
+      min-height: calc(100vh - 36px);
+      padding: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .leaderboard h2 {
+      margin: -14px -14px 12px;
+      padding: 18px 10px;
+      text-align: center;
+      color: white;
+      background: var(--green);
+      border-bottom: 4px solid var(--gold);
+      font-size: 27px;
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: min(52vh, 590px);
+      overflow-y: auto;
+      padding: 0 4px 4px 0;
+      flex: 0 1 auto;
+    }
+
+    .leaderboard-columns, .player-card {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) 75px 54px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leaderboard-columns {
+      margin: 0 0 6px;
+      padding: 0 9px;
+      color: #6b5b2c;
+      text-align: center;
+      font: 800 10px/1.1 var(--festive-font);
+    }
+
+    .player-card {
+      position: relative;
+      min-height: 58px;
+      padding: 7px 9px;
+      border: 2px solid #d8cda7;
+      border-radius: 10px;
+      background: #fffdf7;
+      transition: .2s;
+    }
+
+    .player-card.current {
+      border-color: var(--gold);
+      background: #fff3b8;
+      box-shadow: 0 0 12px rgba(250,204,21,.8);
+    }
+
+    .rank {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--red);
+      font-weight: 900;
+    }
+
+    .player-name {
+      font-weight: 900;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-score {
+      text-align: right;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .spins {
+      display: block;
+      color: #7c6c3d;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .score-change {
+      position: absolute;
+      z-index: 15;
+      top: -4px;
+      right: 12px;
+      pointer-events: none;
+      font: 900 20px/1 var(--festive-font);
+      text-shadow: 0 1px 3px #fff, 0 2px 6px rgba(0,0,0,.4);
+      animation: score-float 1.4s ease-out forwards;
+    }
+
+    .score-change.gain { color: #15803d; }
+    .score-change.loss { color: #b91c1c; }
+
+    @keyframes score-float {
+      0% { opacity: 0; transform: translateY(14px) scale(.8); }
+      18% { opacity: 1; transform: translateY(0) scale(1.15); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-30px) scale(1); }
+    }
+
+    .event-log-panel {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 3px solid #e7c96a;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+    }
+
+    .event-log-panel h3 {
+      margin: 0 0 8px;
+      color: var(--red);
+      font-size: 17px;
+    }
+
+    .event-log {
+      max-height: 260px;
+      min-height: 80px;
+      margin: 0;
+      padding: 0 7px 0 24px;
+      overflow-y: auto;
+      color: #35453b;
+      font: 13px/1.35 var(--festive-font);
+    }
+
+    .event-log li {
+      padding: 6px 2px;
+      border-bottom: 1px solid #e9dfc2;
+      overflow-wrap: anywhere;
+    }
+
+    .event-log li:first-child { color: #7f1d1d; font-weight: 800; }
+
+    .empty-log {
+      list-style: none;
+      margin-left: -18px;
+      color: #7c6c3d;
+      font-style: italic;
+    }
+
+    .empty-state {
+      color: #7c6c3d;
+      text-align: center;
+      padding: 35px 12px;
+    }
+
+    .whammy-overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,.92);
+    }
+
+    .whammy-overlay::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: -35%;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 18%, rgba(250,204,21,.12) 48%, transparent 72%),
+        repeating-conic-gradient(from 8deg at 50% 50%, rgba(250,204,21,.12) 0deg 7deg, transparent 7deg 24deg);
+    }
+
+    .whammy-overlay.show { display: grid; animation: overlay-in .35s ease-out both; }
+    .whammy-overlay.show::before { opacity: 1; animation: spotlight-sweep 16s linear infinite; }
+
+    .whammy-runner {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .whammy-runner svg, .whammy-runner img {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: clamp(210px, 30vw, 360px);
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 12px 25px rgba(239,68,68,.75));
+    }
+
+    .whammy-card {
+      position: relative;
+      z-index: 2;
+      width: min(760px, 94vw);
+      color: white;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .whammy-art {
+      width: min(440px, 78vw);
+      height: min(330px, 58.5vw);
+      margin: 0 auto;
+      filter: drop-shadow(0 12px 25px rgba(239,68,68,.65));
+    }
+    .whammy-art svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform-origin: 50% 75%;
+      animation: whammy-idle 1.5s ease-in-out infinite;
+    }
+    .whammy-art.image-art { height: min(440px, 48vh); }
+    .whammy-art .krampus-image, .whammy-art .procedure-elf-image,
+    .whammy-art .regulatory-gremlin-image, .whammy-art .risk-monster-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: 50% 85%;
+    }
+    .whammy-art .krampus-image {
+      animation: krampus-breathe 1.35s ease-in-out infinite;
+    }
+    .whammy-art .procedure-elf-image {
+      animation: procedure-elf-rant .95s ease-in-out infinite;
+    }
+    .whammy-art .regulatory-gremlin-image {
+      animation: regulatory-gremlin-taunt .9s ease-in-out infinite;
+    }
+    .whammy-art .risk-monster-image {
+      animation: risk-monster-rumble .48s ease-in-out infinite;
+    }
+    .whammy-card .whammy-mouth, .whammy-runner .whammy-mouth {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: monster-chomp .42s ease-in-out infinite alternate;
+    }
+    .whammy-eyes, .whammy-lights, .whammy-light-bulbs, .whammy-horns,
+    .whammy-hat, .whammy-labels, .whammy-manual-left, .whammy-manual-right, .whammy-ribbon {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .whammy-eyes { animation: whammy-blink 3.6s steps(1, end) infinite; }
+    .whammy-lights, .whammy-light-bulbs { animation: light-sway .7s ease-in-out infinite alternate; }
+    .whammy-horns { animation: horn-sway 1s ease-in-out infinite alternate; }
+    .whammy-hat { transform-origin: 50% 100%; animation: hat-wobble .65s ease-in-out infinite alternate; }
+    .whammy-labels { animation: label-rattle .16s linear infinite; }
+    .whammy-manual-left { animation: manual-toss-left .8s ease-in-out infinite alternate; }
+    .whammy-manual-right { animation: manual-toss-right .8s ease-in-out infinite alternate; }
+    .whammy-ribbon { animation: ribbon-flutter .55s ease-in-out infinite alternate; }
+
+    .whammy-card h2 {
+      margin: 4px 0;
+      color: var(--gold);
+      font-size: clamp(42px, 9vw, 100px);
+      line-height: .9;
+      text-shadow: 0 5px #7f1d1d, 0 10px 24px #000;
+    }
+
+    .whammy-card .whammy-loss {
+      margin: 14px 0 4px;
+      font-size: clamp(20px, 4vw, 38px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 0 3px 8px #000;
+    }
+
+    .whammy-name { margin: 8px; color: #fde68a; font-size: 20px; font-weight: 900; }
+    .btn-continue { width: auto; min-width: 190px; padding: 12px 24px; background: var(--green); font-size: 18px; }
+
+    .choice-overlay {
+      position: fixed;
+      z-index: 110;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,.86);
+    }
+
+    .choice-overlay.show { display: grid; animation: overlay-in .25s ease-out both; }
+
+    .choice-card {
+      width: min(520px, 92vw);
+      padding: 28px;
+      border: 6px solid var(--gold);
+      border-radius: 22px;
+      color: var(--ink);
+      text-align: center;
+      background: linear-gradient(145deg, #fffdf5, #fde68a);
+      box-shadow: 0 16px 55px rgba(0,0,0,.55);
+      animation: card-appear .4s cubic-bezier(.15,.8,.2,1) both;
+    }
+
+    .choice-icon { font-size: 70px; line-height: 1; }
+    .choice-card h2 { margin: 8px 0; color: var(--deep-red); font-size: clamp(30px, 6vw, 46px); }
+    .choice-card p { margin: 8px 0 18px; font-size: 20px; font-weight: 800; }
+    .choice-actions { display: flex; justify-content: center; gap: 12px; }
+    .choice-actions .btn { max-width: 220px; padding: 10px 12px; }
+    .btn-choice-points { background: #ca8a04; }
+    .btn-choice-spin { background: var(--green); }
+
+    .whammy-word-throw {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      color: #facc15;
+      font: 900 clamp(48px, 12vw, 120px)/.9 var(--festive-font);
+      letter-spacing: 2px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      text-shadow: 0 5px #991b1b, 0 12px 30px #000;
+    }
+
+    .whammy-overlay.show .whammy-runner svg, .whammy-overlay.show .whammy-runner img {
+      animation: whammy-traverse 4.8s cubic-bezier(.35,.05,.35,1) both;
+    }
+
+    .whammy-overlay.show .whammy-word-throw {
+      animation: word-throw 1.75s cubic-bezier(.18,.75,.22,1) 2.7s both;
+    }
+
+    .whammy-overlay.show .whammy-card {
+      animation: card-appear .65s cubic-bezier(.15,.8,.2,1) 4.55s both;
+    }
+
+    @keyframes overlay-in {
+      from { background-color: rgba(0,0,0,0); }
+      to { background-color: rgba(0,0,0,.92); }
+    }
+
+    @keyframes spotlight-sweep {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes whammy-idle {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1deg); }
+    }
+
+    @keyframes krampus-breathe {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-.5deg); }
+      30% { transform: translateY(-8px) scale(1.015) rotate(.7deg); }
+      58% { transform: translateY(1px) scale(.995) rotate(-.6deg); }
+      78% { transform: translateY(-4px) scale(1.01) rotate(.5deg); }
+    }
+
+    @keyframes procedure-elf-rant {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-1deg); }
+      24% { transform: translateY(-7px) scale(1.015) rotate(1.2deg); }
+      48% { transform: translateY(2px) scale(.99) rotate(-1deg); }
+      72% { transform: translateY(-4px) scale(1.01) rotate(1deg); }
+    }
+
+    @keyframes regulatory-gremlin-taunt {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-.8deg); }
+      22% { transform: translateY(-9px) scale(1.02) rotate(1deg); }
+      44% { transform: translateY(1px) scale(.99) rotate(-1deg); }
+      68% { transform: translateY(-5px) scale(1.01) rotate(.6deg); }
+      82% { transform: translateY(0) scale(1) rotate(-.4deg); }
+    }
+
+    @keyframes risk-monster-rumble {
+      0%, 100% { transform: translateX(0) translateY(0) rotate(0) scale(1); }
+      22% { transform: translateX(-3px) translateY(2px) rotate(-1.2deg) scale(1.01); }
+      48% { transform: translateX(4px) translateY(-4px) rotate(1.1deg) scale(1.015); }
+      74% { transform: translateX(-2px) translateY(1px) rotate(-.8deg) scale(1.005); }
+    }
+
+    @keyframes whammy-blink {
+      0%, 87%, 100% { transform: scaleY(1); }
+      89%, 92% { transform: scaleY(.08); }
+    }
+
+    @keyframes light-sway {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(4deg); }
+    }
+
+    @keyframes horn-sway {
+      from { transform: rotate(-2deg); }
+      to { transform: rotate(2deg); }
+    }
+
+    @keyframes hat-wobble {
+      from { transform: rotate(-6deg) translateY(1px); }
+      to { transform: rotate(7deg) translateY(-3px); }
+    }
+
+    @keyframes label-rattle {
+      0%, 100% { transform: rotate(-1deg) translateX(-1px); }
+      50% { transform: rotate(1deg) translateX(1px); }
+    }
+
+    @keyframes manual-toss-left {
+      from { transform: rotate(-5deg) translateY(0); }
+      to { transform: rotate(7deg) translateY(-8px); }
+    }
+
+    @keyframes manual-toss-right {
+      from { transform: rotate(5deg) translateY(-7px); }
+      to { transform: rotate(-7deg) translateY(0); }
+    }
+
+    @keyframes ribbon-flutter {
+      from { transform: rotate(-7deg) scaleY(.9); }
+      to { transform: rotate(8deg) scaleY(1.1); }
+    }
+
+    @keyframes card-appear {
+      0% { opacity: 0; visibility: hidden; transform: scale(.55) rotate(-4deg); pointer-events: none; }
+      1% { visibility: visible; }
+      100% { opacity: 1; visibility: visible; transform: scale(1) rotate(0); pointer-events: auto; }
+    }
+
+    @keyframes whammy-traverse {
+      0% { opacity: 1; transform: translate3d(-115vw, -50%, 0) rotate(-8deg) scale(.9,.92); }
+      12% { transform: translate3d(-82vw, -46%, 0) rotate(5deg) scale(1.03,.96); }
+      24% { transform: translate3d(-54vw, -54%, 0) rotate(-5deg) scale(.96,1.05); }
+      36% { transform: translate3d(-26vw, -46%, 0) rotate(5deg) scale(1.04,.95); }
+      48% { transform: translate3d(2vw, -53%, 0) rotate(-4deg) scale(.96,1.05); }
+      57% { transform: translate3d(0, -50%, 0) rotate(0) scale(1); }
+      66% { transform: translate3d(0, -50%, 0) rotate(0) scale(1.02); }
+      74% { opacity: 1; transform: translate3d(0, -50%, 0) rotate(-4deg) scale(1.45); }
+      88% { opacity: 1; transform: translate3d(0, -50%, 0) rotate(3deg) scale(3); }
+      100% { opacity: 0; transform: translate3d(0, -50%, 0) rotate(-8deg) scale(5.5); }
+    }
+
+    @keyframes monster-chomp {
+      from { transform: scaleY(.55); }
+      to { transform: scaleY(1.18); }
+    }
+
+    @keyframes word-throw {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.1) rotate(-12deg); }
+      12% { opacity: 1; transform: translate(-50%,-50%) scale(.75) rotate(4deg); }
+      25% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-3deg); }
+      45% { opacity: 1; transform: translate(-50%,-50%) scale(1.45) rotate(4deg); }
+      72% { opacity: 1; transform: translate(-50%,-50%) scale(3) rotate(-8deg); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(8) rotate(12deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .space.revealed {
+        animation: none;
+      }
+
+      .whammy-overlay::before { display: none; }
+      .whammy-art svg, .whammy-art svg *, .whammy-art img { animation: none !important; }
+
+      .whammy-runner svg, .whammy-runner img, .whammy-word-throw {
+        display: none;
+      }
+
+      .whammy-overlay.show .whammy-card {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        animation: none;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 120;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 100px);
+      max-width: calc(100vw - 40px);
+      padding: 12px 18px;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      color: white;
+      background: #172e25;
+      font-weight: 800;
+      opacity: 0;
+      transition: .25s;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .leaderboard { min-height: 260px; }
+      .game-panel { min-height: 650px; }
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 7px; gap: 7px; }
+      .game-panel { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+      .title { height: auto; padding: 6px; }
+      .controls {
+        grid-row: 2;
+        border-right: 0;
+        border-bottom: 3px solid #e7c96a;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 8px;
+      }
+      .control-group { margin: 0; }
+      .board-wrap { min-height: 530px; padding: 10px; }
+      .board { width: 460px; max-width: 96%; }
+      .space { width: 58px; height: 58px; font-size: 9px; }
+      .space.revealed { width: min(132px, 36vw); height: min(118px, 32vw); }
+      .space.revealed .space-icon { font-size: 26px; }
+      .space-outcome-name { font-size: 10px; }
+      .space-outcome-effect { font-size: 9px; }
+      .wheel-center { width: min(210px, 58vw); height: min(210px, 58vw); }
+      .spin-center-button { padding: 14px; border-width: 6px; gap: 5px; }
+      .center-action { font-size: clamp(34px, 11vw, 48px); }
+    }
+  </style>
 </head>
-
 <body>
+  <main class="app">
+    <section class="game-panel">
+      <header class="title">
+        <h1 class="sr-only">Holiday Risk Challenge</h1>
+        <img class="title-banner" src="assets/holiday-risk-banner.png" alt="">
+      </header>
 
-<h1>🎄 HOLIDAY RISK CHALLENGE 🎄</h1>
-
-<div id="app">
-
-    <div id="board">
-
-        <div class="center">
-
-            <h2>Holiday Risk Challenge</h2>
-
-            <div>
-                Current Player: None
-            </div>
-
-            <div>
-                Score: 0
-            </div>
-
-            <div>
-                Spins: 0
-            </div>
-
+      <aside class="controls">
+        <div class="control-group">
+          <h3>Add Player</h3>
+          <input id="playerName" maxlength="18" placeholder="Player name" aria-label="Player name">
+          <button class="btn btn-add" id="addPlayer">Add Player</button>
         </div>
 
+        <div class="control-group">
+          <h3>Starting Player</h3>
+          <label class="sr-only" for="startPlayerSelect">Choose who spins first</label>
+          <select id="startPlayerSelect" aria-label="Choose who spins first">
+            <option value="">Add a player first</option>
+          </select>
+          <button class="btn btn-award" id="setStartingPlayer" disabled>Set Starting Player</button>
+        </div>
+
+        <div class="control-group">
+          <h3>Award Trivia Spin</h3>
+          <label class="sr-only" for="spinAwardPlayer">Player who answered correctly</label>
+          <select id="spinAwardPlayer" aria-label="Player who answered correctly">
+            <option value="">Add a player first</option>
+          </select>
+          <button class="btn btn-award" id="awardSpin" disabled>Award 1 Spin</button>
+          <button class="btn btn-reset" id="resetGame">Reset Game</button>
+        </div>
+
+        <div class="control-group">
+          <h3>Current Turn</h3>
+          <div class="status" id="status">Add players to begin.</div>
+        </div>
+      </aside>
+
+      <div class="board-wrap">
+        <div class="board" id="board" aria-label="Holiday game board">
+          <div class="wheel-center" id="wheelCenter">
+            <button class="spin-center-button" id="spinButton" disabled aria-label="Spin">
+              <span class="center-turn" id="centerText">Waiting for players</span>
+              <span class="center-action">SPIN!</span>
+              <span class="center-spins" id="centerSpins">0 spins</span>
+            </button>
+          </div>
+          <div class="players-on-board" id="playersOnBoard"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="leaderboard">
+      <h2>Leaderboard</h2>
+      <div class="leaderboard-columns" aria-hidden="true">
+        <span>#</span><span>Player Name</span><span>Current<br>Points</span><span>Current<br>Spins</span>
+      </div>
+      <div class="player-list" id="playerList">
+        <div class="empty-state">No players yet</div>
+      </div>
+      <section class="event-log-panel" aria-label="Recent game events">
+        <h3>Game Events</h3>
+        <ol class="event-log" id="eventLog" aria-live="polite">
+          <li class="empty-log">No events yet.</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <div class="whammy-overlay" id="whammyOverlay" role="dialog" aria-modal="true">
+    <div class="whammy-runner" id="whammyRunner" aria-hidden="true"></div>
+    <div class="whammy-card">
+      <div class="whammy-art" id="whammyArtwork"></div>
+      <h2>WHAMMY!</h2>
+      <p class="whammy-loss">ALL POINTS LOST</p>
+      <p class="whammy-name" id="whammyText"></p>
+      <button class="btn btn-continue" id="continueWhammy">Click to Continue</button>
     </div>
+  </div>
 
-    <div id="sidebar">
-
-        <div class="panel">
-
-            <h3>Player Controls</h3>
-
-            <input
-                type="text"
-                placeholder="Player Name"
-                style="width:100%;padding:8px;">
-
-        </div>
-
-        <div class="panel">
-
-            <h3>Leaderboard</h3>
-
-            No players yet
-
-        </div>
-
+  <div class="choice-overlay" id="santaChoiceOverlay" role="dialog" aria-modal="true" aria-labelledby="santaChoiceTitle">
+    <div class="choice-card">
+      <div class="choice-icon" aria-hidden="true">🎅</div>
+      <h2 id="santaChoiceTitle">Santa's Choice!</h2>
+      <p>Choose your reward:</p>
+      <div class="choice-actions">
+        <button class="btn btn-choice-points" id="choosePoints">+1500 Points</button>
+        <button class="btn btn-choice-spin" id="chooseSpin">+1 Spin</button>
+      </div>
     </div>
+  </div>
 
-</div>
+  <div class="toast" id="toast"></div>
 
-<script>
+  <script>
+    const MAX_PLAYERS = 20;
+    const TOTAL_SPACES = 24;
+    const GOOD_COUNT = 15;
+    const RISK_COUNT = 4;
+    const WHAMMY_COUNT = 4;
+    const CHOICE_COUNT = 1;
 
-// ======================
-// PERIMETER SPACE BUILDER
-// ======================
+    const colors = [
+      "#dc2626", "#2563eb", "#16a34a", "#9333ea", "#ea580c",
+      "#0891b2", "#be123c", "#4d7c0f", "#7c3aed", "#c2410c",
+      "#0f766e", "#1d4ed8", "#a21caf", "#ca8a04", "#64748b",
+      "#0e7490", "#be185d", "#65a30d", "#c026d3", "#a16207"
+    ];
 
-const board =
-document.getElementById("board");
+    let players = [];
+    let currentIndex = 0;
+    let spinning = false;
+    let isSpinningAnimation = false;
+    let gameStarted = false;
+    let nextPlayerId = 1;
+    const recentEvents = [];
 
-const positions = [];
+    const board = document.getElementById("board");
+    const playerList = document.getElementById("playerList");
+    const eventLog = document.getElementById("eventLog");
+    const playersOnBoard = document.getElementById("playersOnBoard");
+    const playerName = document.getElementById("playerName");
+    const addPlayer = document.getElementById("addPlayer");
+    const startPlayerSelect = document.getElementById("startPlayerSelect");
+    const setStartingPlayerButton = document.getElementById("setStartingPlayer");
+    const spinAwardPlayer = document.getElementById("spinAwardPlayer");
+    const awardSpin = document.getElementById("awardSpin");
+    const resetButton = document.getElementById("resetGame");
+    const spinButton = document.getElementById("spinButton");
+    const status = document.getElementById("status");
+    const centerText = document.getElementById("centerText");
+    const centerSpins = document.getElementById("centerSpins");
+    const overlay = document.getElementById("whammyOverlay");
+    const whammyRunner = document.getElementById("whammyRunner");
+    const whammyText = document.getElementById("whammyText");
+    const whammyArtwork = document.getElementById("whammyArtwork");
+    const continueWhammy = document.getElementById("continueWhammy");
+    const santaChoiceOverlay = document.getElementById("santaChoiceOverlay");
+    const choosePointsButton = document.getElementById("choosePoints");
+    const chooseSpinButton = document.getElementById("chooseSpin");
+    const toast = document.getElementById("toast");
 
-// top row (6)
+    const coveredIcons = ["🎄", "🎁", "⭐", "🔔", "🦌", "🎅"];
+    const spaces = [
+      { type: "good", icon: "🎁", name: "Stocking Stuffer", effect: "+250", points: 250 },
+      { type: "good", icon: "🍬", name: "Candy Cane Bonus", effect: "+500", points: 500 },
+      { type: "good", icon: "🎄", name: "Holiday Cheer", effect: "+500", points: 500 },
+      { type: "good", icon: "🦌", name: "Reindeer Rally", effect: "+1000", points: 1000 },
+      { type: "good", icon: "🎅", name: "Santa Bonus", effect: "+1000", points: 1000 },
+      { type: "good", icon: "🛷", name: "Sleigh Ride", effect: "+1250", points: 1250 },
+      { type: "good", icon: "❄️", name: "Winter Wonderland", effect: "+1500", points: 1500 },
+      { type: "good", icon: "🕎", name: "Festival of Lights", effect: "+1500", points: 1500 },
+      { type: "good", icon: "🕯️", name: "Kwanzaa Celebration", effect: "+1500", points: 1500 },
+      { type: "good", icon: "⭐", name: "North Star Bonus", effect: "+2000", points: 2000 },
+      { type: "good", icon: "🎄", name: "Christmas Miracle", effect: "+2500", points: 2500 },
+      { type: "good", icon: "🏭", name: "Santa's Workshop", effect: "+3000", points: 3000 },
+      { type: "good", icon: "💰", name: "Holiday Jackpot", effect: "+4000", points: 4000 },
+      { type: "good", icon: "🎁", name: "Bonus Spin", effect: "+1000 and +1 Spin", points: 1000, spins: 1 },
+      { type: "good", icon: "🎉", name: "Holiday Surprise", effect: "+750", points: 750 },
+      { type: "risk", icon: "📋", name: "Lose Spin", effect: "Lose 1 Spin", action: "lose-spin" },
+      { type: "risk", icon: "📖", name: "Lose Half Points", effect: "Lose Half Points", action: "half-points" },
+      { type: "risk", icon: "📨", name: "Regulatory Inquiry", effect: "-1500", action: "minus-1500" },
+      { type: "risk", icon: "🔀", name: "Move 2 Spaces", effect: "Move 2 Spaces", action: "move-two" },
+      { type: "choice", icon: "🎅", name: "Santa's Choice", effect: "Choose +1500 Points or +1 Spin", action: "santa-choice" },
+      { type: "whammy", icon: "👹", name: "Regulatory Gremlin", effect: "ALL POINTS LOST", artwork: "gremlin" },
+      { type: "whammy", icon: "⚠️", name: "Risk Monster", effect: "ALL POINTS LOST", artwork: "monster" },
+      { type: "whammy", icon: "👹", name: "Compliance Krampus", effect: "ALL POINTS LOST and -1 Spin", artwork: "krampus" },
+      { type: "whammy", icon: "🧝", name: "Bad Procedure Elf", effect: "ALL POINTS LOST", artwork: "procedureElf" }
+    ];
 
-for(let i=0;i<6;i++){
+    function buildBoard() {
+      document.querySelectorAll(".space").forEach(el => el.remove());
 
-    positions.push({
-        x:20 + (i*165),
-        y:20
+      for (let i = 0; i < TOTAL_SPACES; i++) {
+        const angle = (i / TOTAL_SPACES) * Math.PI * 2 - Math.PI / 2;
+        const radius = 40;
+        const left = 50 + Math.cos(angle) * radius;
+        const top = 50 + Math.sin(angle) * radius;
+        const el = document.createElement("div");
+        el.className = "space";
+        el.dataset.index = i;
+        el.style.left = `${left}%`;
+        el.style.top = `${top}%`;
+        el.innerHTML = mysteryMarkup();
+        el.setAttribute("aria-label", `Mystery space ${i + 1}`);
+        board.insertBefore(el, playersOnBoard);
+      }
+    }
+
+    function mysteryMarkup() {
+      const icon = coveredIcons[Math.floor(Math.random() * coveredIcons.length)];
+      return `<span class="space-icon" aria-hidden="true">${icon}</span><span class="space-mystery">MYSTERY</span>`;
+    }
+
+    function shuffleOutcomes() {
+      for (let i = spaces.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [spaces[i], spaces[j]] = [spaces[j], spaces[i]];
+      }
+    }
+
+    function hideAllSpaces() {
+      document.querySelectorAll(".space").forEach(tile => {
+        const index = Number(tile.dataset.index);
+        clearTimeout(tileResetTimers.get(index));
+        tileResetTimers.delete(index);
+        coverSpace(tile, index);
+      });
+    }
+
+    function recordEvent(message) {
+      recentEvents.unshift(message);
+      recentEvents.length = Math.min(recentEvents.length, 10);
+      eventLog.innerHTML = recentEvents.map(item => `<li>${escapeHtml(item)}</li>`).join("")
+        || '<li class="empty-log">No events yet.</li>';
+      eventLog.scrollTop = 0;
+    }
+
+    function animateScoreChange(player, difference) {
+      if (!difference) return;
+      const card = document.querySelector(`.player-card[data-player-id="${player.id}"]`);
+      if (!card) return;
+      const indicator = document.createElement("span");
+      indicator.className = `score-change ${difference > 0 ? "gain" : "loss"}`;
+      indicator.textContent = `${difference > 0 ? "+" : "-"}${Math.abs(difference).toLocaleString()}`;
+      card.appendChild(indicator);
+      indicator.addEventListener("animationend", () => indicator.remove(), { once: true });
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+      })[char]);
+    }
+
+    function addPlayerToGame() {
+      if (spinning) return;
+      const name = playerName.value.trim();
+      if (!name) return showToast("Enter a player name.");
+      if (players.length >= MAX_PLAYERS) return showToast("Maximum 20 players reached.");
+      if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        return showToast("That player name is already in the game.");
+      }
+
+      players.push({
+        id: nextPlayerId++,
+        name,
+        score: 0,
+        spins: 0,
+        position: 0,
+        color: colors[players.length]
+      });
+      playerName.value = "";
+      if (players.length === 1) currentIndex = 0;
+      updateGame();
+      recordEvent(`${name} joined the game.`);
+      showToast(`${name} joined the game!`);
+    }
+
+    function awardSelectedSpin() {
+      if (spinning) return;
+      const player = players.find(candidate => String(candidate.id) === spinAwardPlayer.value);
+      if (!player) return;
+      if (gameStarted && (!players[currentIndex] || players[currentIndex].spins === 0)) {
+        currentIndex = players.indexOf(player);
+      }
+      player.spins++;
+      updateGame();
+      recordEvent(`${player.name} earned 1 spin for a correct trivia answer.`);
+      showToast(`${player.name} awarded 1 spin.`);
+    }
+
+    function setStartingPlayer() {
+      if (gameStarted || spinning) return;
+      const player = players.find(candidate => String(candidate.id) === startPlayerSelect.value);
+      if (!player) return;
+      currentIndex = players.indexOf(player);
+      updateGame();
+      recordEvent(`${player.name} selected to spin first.`);
+      showToast(`${player.name} will spin first.`);
+    }
+
+    function updateSpinAwardOptions() {
+      const selectedId = spinAwardPlayer.value;
+      spinAwardPlayer.innerHTML = '<option value="">Select a player...</option>' +
+        players.map(player => `<option value="${player.id}">${escapeHtml(player.name)}</option>`).join("");
+      const selectedPlayer = players.find(player => String(player.id) === selectedId) || players[currentIndex];
+      spinAwardPlayer.value = selectedPlayer ? String(selectedPlayer.id) : "";
+    }
+
+    function updateStartingPlayerOptions() {
+      const selectedId = startPlayerSelect.value;
+      startPlayerSelect.innerHTML = '<option value="">Select a player...</option>' +
+        players.map(player => `<option value="${player.id}">${escapeHtml(player.name)}</option>`).join("");
+      const selectedPlayer = players.find(player => String(player.id) === selectedId) || players[0];
+      startPlayerSelect.value = selectedPlayer ? String(selectedPlayer.id) : "";
+    }
+
+    function updateGame() {
+      updateSpinAwardOptions();
+      updateStartingPlayerOptions();
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      if (!players.length) {
+        playerList.innerHTML = '<div class="empty-state">No players yet</div>';
+      } else {
+        playerList.innerHTML = sorted.map(player => {
+          const current = players[currentIndex] === player;
+          const rank = sorted.indexOf(player) + 1;
+          return `
+            <div class="player-card ${current ? "current" : ""}" data-player-id="${player.id}">
+              <div class="rank">${rank}</div>
+              <div class="player-name" title="${escapeHtml(player.name)}">${escapeHtml(player.name)}</div>
+              <div class="player-score">${player.score.toLocaleString()}</div>
+              <div class="spins">${player.spins.toLocaleString()}</div>
+            </div>`;
+        }).join("");
+      }
+
+      const current = players[currentIndex];
+      addPlayer.disabled = spinning;
+      startPlayerSelect.disabled = !players.length || gameStarted || spinning;
+      setStartingPlayerButton.disabled = !players.length || gameStarted || spinning;
+      spinAwardPlayer.disabled = !players.length || spinning;
+      awardSpin.disabled = !spinAwardPlayer.value || spinning;
+      spinButton.disabled = !current || current.spins < 1 || spinning || isSpinningAnimation;
+
+      if (current) {
+        status.innerHTML = `<strong>${escapeHtml(current.name)}</strong><br>${current.spins} spin${current.spins === 1 ? "" : "s"} available`;
+        centerText.textContent = `${current.name}'s turn`;
+        centerSpins.textContent = `${current.spins} spin${current.spins === 1 ? "" : "s"} available`;
+      } else {
+        status.textContent = "Add players to begin.";
+        centerText.textContent = "Waiting for players";
+        centerSpins.textContent = "0 spins";
+      }
+
+      renderTokens();
+    }
+
+    function renderTokens() {
+      playersOnBoard.innerHTML = "";
+      players.forEach((player, index) => {
+        const token = document.createElement("div");
+        token.className = "board-token";
+        token.style.background = player.color;
+        token.textContent = index + 1;
+        token.title = player.name;
+
+        const angle = (player.position / TOTAL_SPACES) * Math.PI * 2 - Math.PI / 2;
+        const radius = 40;
+        const offset = (index % 4) * 8 - 12;
+        token.style.left = `${50 + Math.cos(angle) * radius + offset / 10}%`;
+        token.style.top = `${50 + Math.sin(angle) * radius + (index % 3) * 3 - 3}%`;
+        playersOnBoard.appendChild(token);
+      });
+    }
+
+    function randomSteps() {
+      return 40 + Math.floor(Math.random() * 13);
+    }
+
+    async function spin() {
+      if (spinning) return;
+      const player = players[currentIndex];
+      if (!player || player.spins < 1) return;
+
+      hideAllSpaces();
+      shuffleOutcomes();
+      spinning = true;
+      isSpinningAnimation = true;
+      gameStarted = true;
+      player.spins--;
+      updateGame();
+      recordEvent(`${player.name} started a spin.`);
+      spinButton.disabled = true;
+
+      const steps = randomSteps();
+      let previous = player.position;
+
+      for (let i = 0; i < steps; i++) {
+        previous = (previous + 1) % TOTAL_SPACES;
+        player.position = previous;
+        document.querySelectorAll(".space").forEach(el => el.classList.remove("active"));
+        document.querySelector(`.space[data-index="${previous}"]`)?.classList.add("active");
+        renderTokens();
+        const progress = (i + 1) / steps;
+        await wait(35 + 340 * Math.pow(progress, 2.2));
+      }
+
+      isSpinningAnimation = false;
+      await resolveSpace(player, previous);
+    }
+
+    async function resolveSpace(player, position) {
+      const tile = document.querySelector(`.space[data-index="${position}"]`);
+      const space = spaces[position];
+      const previousScore = player.score;
+      let outcomeDescription = space.effect;
+      document.querySelectorAll(".space").forEach(el => el.classList.remove("active"));
+      tile.classList.add("flash");
+      await wait(900);
+      tile.classList.remove("flash");
+      revealSpace(tile, space);
+
+      if (space.type === "good") {
+        player.score += space.points;
+        if (space.spins) player.spins += space.spins;
+        showToast(`${space.name}: ${space.effect}`);
+      } else if (space.type === "risk") {
+        applyRisk(player, space);
+      } else if (space.type === "choice") {
+        const choice = await chooseSantaReward();
+        if (choice === "points") {
+          player.score += 1500;
+          outcomeDescription = "+1500 points";
+        } else {
+          player.spins++;
+          outcomeDescription = "+1 spin";
+        }
+        showToast(`${player.name} chose ${outcomeDescription}.`);
+      } else {
+        player.score = 0;
+        if (space.name === "Compliance Krampus") {
+          player.spins = Math.max(0, player.spins - 1);
+        }
+      }
+
+      updateGame();
+      recordEvent(`${player.name}: ${space.name} (${outcomeDescription}).`);
+
+      if (space.type === "whammy") {
+        const artwork = getWhammyArtwork(space.artwork);
+        whammyArtwork.innerHTML = artwork;
+        whammyArtwork.classList.toggle("image-art", space.artwork === "krampus" || space.artwork === "procedureElf" || space.artwork === "gremlin" || space.artwork === "monster");
+        whammyRunner.innerHTML = `${artwork}<span class="whammy-word-throw">WHAMMY!</span>`;
+        whammyText.textContent = `${space.name}${space.name === "Compliance Krampus" ? " -1 SPIN" : ""}`;
+        overlay.classList.add("show");
+        await new Promise(resolve => {
+          continueWhammy.onclick = resolve;
+        });
+        continueWhammy.onclick = null;
+        overlay.classList.remove("show");
+        whammyArtwork.classList.remove("image-art");
+      }
+
+      finishTurn();
+      animateScoreChange(player, player.score - previousScore);
+    }
+
+    function chooseSantaReward() {
+      santaChoiceOverlay.classList.add("show");
+      return new Promise(resolve => {
+        const finishChoice = choice => {
+          santaChoiceOverlay.classList.remove("show");
+          choosePointsButton.onclick = null;
+          chooseSpinButton.onclick = null;
+          resolve(choice);
+        };
+        choosePointsButton.onclick = () => finishChoice("points");
+        chooseSpinButton.onclick = () => finishChoice("spin");
+      });
+    }
+
+    function revealSpace(tile, space) {
+      tile.classList.add("revealed");
+      tile.setAttribute("aria-label", `${space.name}: ${space.effect}`);
+      tile.innerHTML = `<span class="space-icon" aria-hidden="true">${space.icon}</span><span class="space-outcome-name">${escapeHtml(space.name)}</span><span class="space-outcome-effect">${escapeHtml(space.effect)}</span>`;
+      const index = Number(tile.dataset.index);
+      clearTimeout(tileResetTimers.get(index));
+      tileResetTimers.set(index, setTimeout(() => coverSpace(tile, index), 5000));
+    }
+
+    function coverSpace(tile, index) {
+      tile.classList.remove("revealed", "flash");
+      tile.innerHTML = mysteryMarkup();
+      tile.setAttribute("aria-label", `Mystery space ${index + 1}`);
+      tileResetTimers.delete(index);
+    }
+
+    function applyRisk(player, space) {
+      if (space.action === "lose-spin") {
+        player.spins = Math.max(0, player.spins - 1);
+      } else if (space.action === "half-points") {
+        player.score = Math.floor(player.score / 2);
+      } else if (space.action === "minus-1500") {
+        player.score -= 1500;
+      } else if (space.action === "move-two") {
+        player.position = (player.position + 2) % TOTAL_SPACES;
+      }
+      renderTokens();
+      showToast(`${space.name}: ${space.effect}`);
+    }
+
+    const tileResetTimers = new Map();
+
+    function getWhammyArtwork(kind) {
+      const artwork = {
+        gremlin: `<img class="regulatory-gremlin-image" src="assets/regulatory-gremlin.png" alt="Regulatory Gremlin holding a regulatory compliance book and checklist">`,
+        elf: `<svg viewBox="0 0 300 230" role="img" aria-label="Holiday elf carrying compliance binders">
+          <path d="M92 88 33 37 127 49 160 24 177 95" fill="#16a34a" stroke="#064e3b" stroke-width="8"/>
+          <circle cx="176" cy="27" r="14" fill="#facc15"/><path d="M103 83 Q152 48 205 92 L198 146 102 146Z" fill="#f3b778" stroke="#7c2d12" stroke-width="7"/>
+          <path d="M107 110 Q128 95 143 112 M165 112 Q183 95 198 110" fill="none" stroke="#14532d" stroke-width="7"/>
+          <circle cx="129" cy="117" r="5"/><circle cx="179" cy="117" r="5"/><path class="whammy-mouth" d="M143 133 Q155 141 168 132" fill="none" stroke="#991b1b" stroke-width="5"/>
+          <path d="M109 145 77 218 198 218 190 145Z" fill="#166534" stroke="#064e3b" stroke-width="7"/>
+          <g transform="rotate(-8 70 150)"><rect x="22" y="112" width="82" height="101" rx="7" fill="#1d4ed8" stroke="#dbeafe" stroke-width="5"/><path d="M38 138h50M38 153h50M38 168h40" stroke="#fff" stroke-width="5"/><text x="34" y="195" fill="#fff" font-size="12" font-weight="bold">COMPLIANCE</text></g>
+          <rect x="201" y="145" width="74" height="66" rx="5" fill="#b91c1c" stroke="#fff" stroke-width="5"/><path d="M212 161h50M212 174h50M212 187h40" stroke="#fff" stroke-width="4"/></svg>`,
+        monster: `<img class="risk-monster-image" src="assets/risk-monster.png" alt="Risk Monster, a snarling holiday present wrapped in ribbons">`,
+        procedureElf: `<img class="procedure-elf-image" src="assets/bad-procedure-elf.png" alt="Bad Procedure Elf pointing at a NOT IN PROCEDURE checklist">`,
+        krampus: `<img class="krampus-image" src="assets/compliance-krampus.png" alt="Compliance Krampus charging with a checklist and holiday lights">`
+      };
+      return artwork[kind];
+    }
+
+    function finishTurn() {
+      document.querySelectorAll(".space").forEach(el => el.classList.remove("active"));
+      const currentPlayer = players[currentIndex];
+      if (currentPlayer && currentPlayer.spins > 0) {
+        recordEvent(`${currentPlayer.name} keeps the turn with ${currentPlayer.spins} spin${currentPlayer.spins === 1 ? "" : "s"} remaining.`);
+      } else if (players.length) {
+        const previousIndex = currentIndex;
+        let nextIndex = -1;
+        for (let offset = 1; offset < players.length; offset++) {
+          const candidateIndex = (previousIndex + offset) % players.length;
+          if (players[candidateIndex].spins > 0) {
+            nextIndex = candidateIndex;
+            break;
+          }
+        }
+
+        if (nextIndex >= 0) {
+          currentIndex = nextIndex;
+          recordEvent(`${players[currentIndex].name} is up next with ${players[currentIndex].spins} spin${players[currentIndex].spins === 1 ? "" : "s"}.`);
+        } else {
+          currentIndex = (previousIndex + 1) % players.length;
+          recordEvent(`${players[currentIndex].name} is next; waiting for a spin.`);
+        }
+      }
+      spinning = false;
+      updateGame();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function resetGame() {
+      if (spinning) return showToast("Finish the current spin before resetting.");
+      if (!players.length || confirm("Reset all players and scores?")) {
+        players = [];
+        currentIndex = 0;
+        spinning = false;
+        isSpinningAnimation = false;
+        gameStarted = false;
+        overlay.classList.remove("show");
+        updateGame();
+        recordEvent("Game reset.");
+        showToast("Game reset.");
+      }
+    }
+
+    addPlayer.addEventListener("click", addPlayerToGame);
+    playerName.addEventListener("keydown", event => {
+      if (event.key === "Enter") addPlayerToGame();
     });
-
-}
-
-// right side (6)
-
-for(let i=1;i<=6;i++){
-
-    positions.push({
-        x:910,
-        y:20 + (i*95)
+    spinAwardPlayer.addEventListener("change", () => {
+      awardSpin.disabled = !spinAwardPlayer.value || spinning;
     });
+    awardSpin.addEventListener("click", awardSelectedSpin);
+    setStartingPlayerButton.addEventListener("click", setStartingPlayer);
+    spinButton.addEventListener("click", spin);
+    resetButton.addEventListener("click", resetGame);
+    continueWhammy.addEventListener("click", () => {});
 
-}
-
-// bottom row (6)
-
-for(let i=5;i>=0;i--){
-
-    positions.push({
-        x:20 + (i*165),
-        y:590
-    });
-
-}
-
-// left side (6)
-
-for(let i=6;i>=1;i--){
-
-    positions.push({
-        x:20,
-        y:20 + (i*95)
-    });
-
-}
-
-positions.forEach((p,index)=>{
-
-    const div =
-    document.createElement("div");
-
-    div.className =
-    "space";
-
-    div.style.left =
-    p.x + "px";
-
-    div.style.top =
-    p.y + "px";
-
-    div.innerHTML = `
-        🎄
-        <div>MYSTERY</div>
-    `;
-
-    board.appendChild(div);
-
-});
-
-console.log(
-"24 board spaces created:",
-positions.length
-);
-
-</script>
-
+    buildBoard();
+    updateGame();
+  </script>
 </body>
 </html>
