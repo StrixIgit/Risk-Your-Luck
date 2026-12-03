@@ -353,7 +353,7 @@
       font-size: 11px;
       font-weight: 900;
       box-shadow: 0 2px 5px rgba(0,0,0,.5);
-      transition: left .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1);
+      transition: left .22s cubic-bezier(.2,.8,.2,1), top .22s cubic-bezier(.2,.8,.2,1);
     }
 
     .leaderboard {
@@ -1009,7 +1009,7 @@
     let isSpinningAnimation = false;
     let gameStarted = false;
     let nextPlayerId = 1;
-    const recentEvents = [];
+    const recentEvents = []; const boardTokens = new Map();
 
     const board = document.getElementById("board");
     const playerList = document.getElementById("playerList");
@@ -1268,9 +1268,9 @@
     }
 
     function renderTokens() {
-      playersOnBoard.innerHTML = "";
+      boardTokens.forEach((token, id) => { if (!players.some(player => player.id === id)) { token.remove(); boardTokens.delete(id); } });
       players.forEach((player, index) => {
-        const token = document.createElement("div");
+        const token = boardTokens.get(player.id) || document.createElement("div"); boardTokens.set(player.id, token);
         token.className = "board-token";
         token.style.background = player.color;
         token.textContent = index + 1;
@@ -1281,7 +1281,7 @@
         const offset = (index % 4) * 3;
         token.style.left = `${tile.offsetLeft + tile.offsetWidth - 15 - offset}px`;
         token.style.top = `${tile.offsetTop + 15 + Math.floor(index / 4) * 3}px`;
-        playersOnBoard.appendChild(token);
+        if (!token.isConnected) playersOnBoard.appendChild(token);
       });
     }
 
@@ -1357,7 +1357,7 @@
         if (space.spins) player.spins += space.spins;
         showToast(`${space.name}: ${space.effect}`);
       } else if (space.type === "risk") {
-        applyRisk(player, space);
+        const riskOutcome = await applyRisk(player, space); if (riskOutcome) outcomeDescription = riskOutcome;
       } else if (space.type === "choice") {
         const choice = await chooseSantaReward();
         if (choice === "points") {
@@ -1428,7 +1428,7 @@
       tileResetTimers.delete(index);
     }
 
-    function applyRisk(player, space) {
+    async function applyRisk(player, space) {
       if (space.action === "lose-spin") {
         player.spins = Math.max(0, player.spins - 1);
       } else if (space.action === "half-points") {
@@ -1436,7 +1436,7 @@
       } else if (space.action === "minus-1500") {
         player.score -= 1500;
       } else if (space.action === "move-two") {
-        player.position = (player.position + 2) % TOTAL_SPACES;
+        const direction = Math.random() < 0.5 ? 1 : -1; for (let step = 0; step < 2; step++) { player.position = (player.position + direction + TOTAL_SPACES) % TOTAL_SPACES; renderTokens(); await wait(300); } const directionText = direction > 0 ? "forward" : "back"; const result = `Moved ${directionText} 2 spaces`; const effect = document.querySelector(".space.revealed .space-outcome-effect"); if (effect) effect.textContent = `Move ${directionText} 2 spaces`; showToast(`${space.name}: ${result}.`); return result;
       }
       renderTokens();
       showToast(`${space.name}: ${space.effect}`);
