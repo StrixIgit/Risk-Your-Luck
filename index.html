@@ -1081,6 +1081,13 @@
     let lastWhammyArtwork = null;
     let audioContext = null;
     let procedureElfAudio = null;
+    let cheerAudio = null;
+    const whammyAudioFiles = {
+      "Risk Monster": "assets/risk-monster-whammy.mp3",
+      "Regulatory Gremlin": "assets/regulatory-gremlin-whammy.mp3",
+      "Compliance Krampus": "assets/compliance-krampus-whammy.mp3"
+    };
+    const whammyAudioPlayers = new Map();
     let soundWarningShown = false;
 
     const categoryArtwork = {
@@ -1413,6 +1420,11 @@
       await wait(900);
       tile.classList.remove("flash");
       revealSpace(tile, space);
+      if (space.type === "good") {
+        playSelectionSound("positive");
+      } else if (space.type === "risk" || space.type === "choice") {
+        playSelectionSound("shaky");
+      }
 
       if (space.type === "good") {
         player.score += space.points;
@@ -1420,6 +1432,7 @@
         showToast(`${space.name}: ${space.effect}`);
       } else if (space.type === "risk") {
         const riskOutcome = await applyRisk(player, space);
+        if (space.action !== "move-two") playSelectionSound("negative");
         if (riskOutcome && typeof riskOutcome === "object") {
           outcomeDescription = riskOutcome.description;
           moveDestination = riskOutcome.destination;
@@ -1436,6 +1449,7 @@
             player.spins++;
             outcomeDescription = "+1 spin";
           }
+          playSelectionSound("positive");
           showToast(`${player.name} chose ${outcomeDescription}.`);
         } else if (space.action === "christmas-choice") {
           const choice = await chooseChristmasSpace();
@@ -1447,11 +1461,13 @@
             player.score -= 500;
             outcomeDescription = "-500 points";
           }
+          playSelectionSound(choice === "red" ? "positive" : "negative");
           showToast(`${player.name} chose ${choice}: ${outcomeDescription}.`);
         } else if (space.action === "naughty-or-nice") {
           const points = await chooseNaughtyOrNiceGift();
           player.score += points;
           outcomeDescription = points > 0 ? "+2000 points" : "-1500 points";
+          playSelectionSound(points > 0 ? "positive" : "negative");
           showToast(`${player.name} revealed ${outcomeDescription}.`);
         } else {
           throw new Error(`Unknown choice space action: ${space.action}`);
@@ -1465,9 +1481,7 @@
       }
 
       if (space.type === "choice") {
-        const effect = tile.querySelector(".space-outcome-effect");
-        if (effect) effect.textContent = outcomeDescription;
-        tile.setAttribute("aria-label", `${space.name}: ${outcomeDescription}`);
+        showChoiceResult(tile, space, outcomeDescription);
       }
 
       updateGame();
@@ -1644,6 +1658,96 @@
       });
     }
 
+    function playSelectionSound(kind) {
+      if (kind === "positive") {
+        playCheerSound();
+        return;
+      }
+
+      const context = getAudioContext();
+      if (!context) return;
+
+      const now = context.currentTime;
+      if (kind === "negative") {
+        playTraditionalWhammySound(context, now);
+        return;
+      }
+
+      const oscillator = context.createOscillator();
+      const wobble = context.createOscillator();
+      const wobbleGain = context.createGain();
+      const gain = context.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(250, now);
+      oscillator.frequency.exponentialRampToValueAtTime(175, now + 0.7);
+      wobble.type = "sine";
+      wobble.frequency.setValueAtTime(13, now);
+      wobbleGain.gain.setValueAtTime(28, now);
+      wobble.connect(wobbleGain);
+      wobbleGain.connect(oscillator.frequency);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      wobble.start(now);
+      oscillator.start(now);
+      wobble.stop(now + 0.7);
+      oscillator.stop(now + 0.7);
+    }
+
+    function playCheerSound() {
+      if (typeof window.Audio !== "function") {
+        showToast("Cheer audio is not supported in this browser.");
+        return;
+      }
+
+      if (!cheerAudio) {
+        cheerAudio = new window.Audio("assets/cheer.mp3");
+        cheerAudio.preload = "auto";
+        cheerAudio.volume = 0.8;
+      }
+
+      if (!cheerAudio.paused) {
+        cheerAudio.pause();
+        cheerAudio.currentTime = 0;
+      } else if (cheerAudio.ended) {
+        cheerAudio.currentTime = 0;
+      }
+
+      const playback = cheerAudio.play();
+      if (playback && typeof playback.catch === "function") {
+        playback.catch(() => showToast("Cheer audio could not be played; the game will continue."));
+      }
+    }
+
+    function playTraditionalWhammySound(context, now) {
+      [260, 340].forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const wobble = context.createOscillator();
+        const wobbleGain = context.createGain();
+        const gain = context.createGain();
+        const duration = 1.1 + index * 0.15;
+        oscillator.type = "sawtooth";
+        oscillator.frequency.setValueAtTime(frequency, now);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.24, now + duration);
+        wobble.type = "sine";
+        wobble.frequency.setValueAtTime(5.5 + index, now);
+        wobbleGain.gain.setValueAtTime(20, now);
+        wobble.connect(wobbleGain);
+        wobbleGain.connect(oscillator.frequency);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.1 : 0.055, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        wobble.start(now);
+        oscillator.start(now);
+        wobble.stop(now + duration);
+        oscillator.stop(now + duration);
+      });
+    }
+
     function playWhammySound(space) {
       if (space.name === "Bad Procedure Elf") {
         if (typeof window.Audio !== "function") {
@@ -1671,6 +1775,35 @@
         return;
       }
 
+      const audioFile = whammyAudioFiles[space.name];
+      if (audioFile) {
+        if (typeof window.Audio !== "function") {
+          showToast(`${space.name} audio is not supported in this browser.`);
+          return;
+        }
+
+        let audio = whammyAudioPlayers.get(space.name);
+        if (!audio) {
+          audio = new window.Audio(audioFile);
+          audio.preload = "auto";
+          audio.volume = 0.8;
+          whammyAudioPlayers.set(space.name, audio);
+        }
+
+        if (!audio.paused) {
+          audio.pause();
+          audio.currentTime = 0;
+        } else if (audio.ended) {
+          audio.currentTime = 0;
+        }
+
+        const playback = audio.play();
+        if (playback && typeof playback.catch === "function") {
+          playback.catch(() => showToast(`${space.name} audio could not be played; the game will continue.`));
+        }
+        return;
+      }
+
       const context = getAudioContext();
       if (!context) return;
 
@@ -1693,9 +1826,22 @@
       tile.classList.add("revealed");
       tile.setAttribute("aria-label", `${space.name}: ${effect}`);
       tile.innerHTML = `<span class="space-icon" aria-hidden="true">${space.icon}</span><span class="space-outcome-name">${escapeHtml(space.name)}</span><span class="space-outcome-effect">${escapeHtml(effect)}</span>`;
+      scheduleSpaceReset(tile, 5000);
+    }
+
+    function showChoiceResult(tile, space, outcomeDescription) {
+      revealSpace(tile, space);
+      const effect = tile.querySelector(".space-outcome-effect");
+      if (!effect) throw new Error("Choice result tile is missing its outcome label.");
+      effect.textContent = outcomeDescription;
+      tile.setAttribute("aria-label", `${space.name}: ${outcomeDescription}`);
+      scheduleSpaceReset(tile, 2000);
+    }
+
+    function scheduleSpaceReset(tile, delay) {
       const index = Number(tile.dataset.index);
       clearTimeout(tileResetTimers.get(index));
-      tileResetTimers.set(index, setTimeout(() => coverSpace(tile, index), 5000));
+      tileResetTimers.set(index, setTimeout(() => coverSpace(tile, index), delay));
     }
 
     function coverSpace(tile, index) {
