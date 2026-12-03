@@ -670,8 +670,36 @@
     .choice-card p { margin: 8px 0 18px; font-size: 20px; font-weight: 800; }
     .choice-actions { display: flex; justify-content: center; gap: 12px; }
     .choice-actions .btn { max-width: 220px; padding: 10px 12px; }
-    .btn-choice-points { background: #ca8a04; }
-    .btn-choice-spin { background: var(--green); }
+    .btn-choice-neutral { background: linear-gradient(145deg, #475569, #1e293b); }
+
+    .choice-squares {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .choice-option {
+      min-height: 155px;
+      margin: 0;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 4px solid white;
+      border-radius: 16px;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .choice-option:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+    .choice-option.christmas-red { background: linear-gradient(145deg, #dc2626, #991b1b); }
+    .choice-option.christmas-green { background: linear-gradient(145deg, #16a34a, #14532d); }
+    .choice-option.wrapped-gift { background: linear-gradient(145deg, #dc2626, #991b1b); }
+    .option-icon { font-size: 48px; line-height: 1; }
+    .option-label { font-size: 17px; font-weight: 900; }
+    .option-effect { font-size: 13px; font-weight: 800; }
 
     .whammy-word-throw {
       position: absolute;
@@ -978,11 +1006,20 @@
     <div class="choice-card">
       <div class="choice-icon" aria-hidden="true">🎅</div>
       <h2 id="santaChoiceTitle">Santa's Choice!</h2>
-      <p>Choose your reward:</p>
+      <p>Choose an option to reveal your reward:</p>
       <div class="choice-actions">
-        <button class="btn btn-choice-points" id="choosePoints">+1500 Points</button>
-        <button class="btn btn-choice-spin" id="chooseSpin">+1 Spin</button>
+        <button class="btn btn-choice-neutral" id="choosePoints">Option 1</button>
+        <button class="btn btn-choice-neutral" id="chooseSpin">Option 2</button>
       </div>
+    </div>
+  </div>
+
+  <div class="choice-overlay" id="holidayChoiceOverlay" role="dialog" aria-modal="true" aria-labelledby="holidayChoiceTitle" aria-describedby="holidayChoicePrompt">
+    <div class="choice-card">
+      <div class="choice-icon" id="holidayChoiceIcon" aria-hidden="true"></div>
+      <h2 id="holidayChoiceTitle"></h2>
+      <p id="holidayChoicePrompt"></p>
+      <div class="choice-actions choice-squares" id="holidayChoiceOptions"></div>
     </div>
   </div>
 
@@ -991,10 +1028,10 @@
   <script>
     const MAX_PLAYERS = 20;
     const TOTAL_SPACES = 24;
-    const GOOD_COUNT = 15;
+    const GOOD_COUNT = 13;
     const RISK_COUNT = 4;
     const WHAMMY_COUNT = 4;
-    const CHOICE_COUNT = 1;
+    const CHOICE_COUNT = 3;
 
     const colors = [
       "#dc2626", "#2563eb", "#16a34a", "#9333ea", "#ea580c",
@@ -1009,7 +1046,8 @@
     let isSpinningAnimation = false;
     let gameStarted = false;
     let nextPlayerId = 1;
-    const recentEvents = []; const boardTokens = new Map();
+    const recentEvents = [];
+    const boardTokens = new Map();
 
     const board = document.getElementById("board");
     const playerList = document.getElementById("playerList");
@@ -1034,8 +1072,16 @@
     const santaChoiceOverlay = document.getElementById("santaChoiceOverlay");
     const choosePointsButton = document.getElementById("choosePoints");
     const chooseSpinButton = document.getElementById("chooseSpin");
+    const holidayChoiceOverlay = document.getElementById("holidayChoiceOverlay");
+    const holidayChoiceIcon = document.getElementById("holidayChoiceIcon");
+    const holidayChoiceTitle = document.getElementById("holidayChoiceTitle");
+    const holidayChoicePrompt = document.getElementById("holidayChoicePrompt");
+    const holidayChoiceOptions = document.getElementById("holidayChoiceOptions");
     const toast = document.getElementById("toast");
     let lastWhammyArtwork = null;
+    let audioContext = null;
+    let procedureElfAudio = null;
+    let soundWarningShown = false;
 
     const categoryArtwork = {
       "HOLIDAY BONUS": "assets/holiday-bonus-tile.png",
@@ -1045,7 +1091,6 @@
       MYSTERY: "assets/mystery-tile.png"
     };
     const spaces = [
-      { type: "good", icon: "🎁", name: "Stocking Stuffer", effect: "+250", points: 250 },
       { type: "good", icon: "🍬", name: "Candy Cane Bonus", effect: "+500", points: 500 },
       { type: "good", icon: "🎄", name: "Holiday Cheer", effect: "+500", points: 500 },
       { type: "good", icon: "🦌", name: "Reindeer Rally", effect: "+1000", points: 1000 },
@@ -1059,12 +1104,13 @@
       { type: "good", icon: "🏭", name: "Santa's Workshop", effect: "+3000", points: 3000 },
       { type: "good", icon: "💰", name: "Holiday Jackpot", effect: "+4000", points: 4000 },
       { type: "good", icon: "🎁", name: "Bonus Spin", effect: "+1000 and +1 Spin", points: 1000, spins: 1 },
-      { type: "good", icon: "🎉", name: "Holiday Surprise", effect: "+750", points: 750 },
       { type: "risk", icon: "📋", name: "Lose Spin", effect: "Lose 1 Spin", action: "lose-spin" },
       { type: "risk", icon: "📖", name: "Lose Half Points", effect: "Lose Half Points", action: "half-points" },
       { type: "risk", icon: "📨", name: "Regulatory Inquiry", effect: "-1500", action: "minus-1500" },
       { type: "risk", icon: "🔀", name: "Move 2 Spaces", effect: "Move 2 Spaces", action: "move-two" },
-      { type: "choice", icon: "🎅", name: "Santa's Choice", effect: "Choose +1500 Points or +1 Spin", action: "santa-choice" },
+      { type: "choice", icon: "🎅", name: "Santa's Choice", effect: "Choose an option to reveal your reward", action: "santa-choice" },
+      { type: "choice", icon: "🎄", name: "Christmas Choice", effect: "Choose a space to reveal your outcome", action: "christmas-choice" },
+      { type: "choice", icon: "🎁", name: "Naughty or Nice?", effect: "Choose a wrapped gift to reveal your reward", action: "naughty-or-nice" },
       { type: "whammy", icon: "👹", name: "Regulatory Gremlin", effect: "ALL POINTS LOST", artwork: "gremlin" },
       { type: "whammy", icon: "⚠️", name: "Risk Monster", effect: "ALL POINTS LOST", artwork: "monster" },
       { type: "whammy", icon: "👹", name: "Compliance Krampus", effect: "ALL POINTS LOST and -1 Spin", artwork: "krampus" },
@@ -1268,20 +1314,33 @@
     }
 
     function renderTokens() {
-      boardTokens.forEach((token, id) => { if (!players.some(player => player.id === id)) { token.remove(); boardTokens.delete(id); } });
+      const activePlayerIds = new Set(players.map(player => player.id));
+      for (const [playerId, token] of boardTokens) {
+        if (!activePlayerIds.has(playerId)) {
+          token.remove();
+          boardTokens.delete(playerId);
+        }
+      }
+
       players.forEach((player, index) => {
-        const token = boardTokens.get(player.id) || document.createElement("div"); boardTokens.set(player.id, token);
-        token.className = "board-token";
+        let token = boardTokens.get(player.id);
+        if (!token) {
+          token = document.createElement("div");
+          token.className = "board-token";
+          boardTokens.set(player.id, token);
+          playersOnBoard.appendChild(token);
+        }
         token.style.background = player.color;
-        token.textContent = index + 1;
+        token.textContent = player.name.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase();
         token.title = player.name;
+        token.setAttribute("aria-label", player.name);
 
         const tile = board.querySelector(`.space[data-index="${player.position}"]`);
         if (!tile) return;
         const offset = (index % 4) * 3;
         token.style.left = `${tile.offsetLeft + tile.offsetWidth - 15 - offset}px`;
         token.style.top = `${tile.offsetTop + 15 + Math.floor(index / 4) * 3}px`;
-        if (!token.isConnected) playersOnBoard.appendChild(token);
+        playersOnBoard.appendChild(token);
       });
     }
 
@@ -1313,6 +1372,7 @@
       const player = players[currentIndex];
       if (!player || player.spins < 1) return;
 
+      getAudioContext();
       const steps = randomSteps();
       const landingPosition = Math.floor(Math.random() * TOTAL_SPACES);
       const path = buildSpinPath(player.position, landingPosition, steps);
@@ -1334,6 +1394,7 @@
         document.querySelector(`.space[data-index="${position}"]`)?.classList.add("active");
         renderTokens();
         const progress = (i + 1) / path.length;
+        playSpinTick(progress);
         await wait(30 + 450 * Math.pow(progress, 2.2));
       }
 
@@ -1341,11 +1402,12 @@
       await resolveSpace(player, landingPosition);
     }
 
-    async function resolveSpace(player, position) {
+    async function resolveSpace(player, position, chainDepth = 0, isFollowup = false) {
       const tile = document.querySelector(`.space[data-index="${position}"]`);
       const space = spaces[position];
       const previousScore = player.score;
       let outcomeDescription = space.effect;
+      let moveDestination = null;
       document.querySelectorAll(".space").forEach(el => el.classList.remove("active"));
       tile.classList.add("flash");
       await wait(900);
@@ -1357,23 +1419,55 @@
         if (space.spins) player.spins += space.spins;
         showToast(`${space.name}: ${space.effect}`);
       } else if (space.type === "risk") {
-        const riskOutcome = await applyRisk(player, space); if (riskOutcome) outcomeDescription = riskOutcome;
-      } else if (space.type === "choice") {
-        const choice = await chooseSantaReward();
-        if (choice === "points") {
-          player.score += 1500;
-          outcomeDescription = "+1500 points";
-        } else {
-          player.spins++;
-          outcomeDescription = "+1 spin";
+        const riskOutcome = await applyRisk(player, space);
+        if (riskOutcome && typeof riskOutcome === "object") {
+          outcomeDescription = riskOutcome.description;
+          moveDestination = riskOutcome.destination;
+        } else if (riskOutcome) {
+          outcomeDescription = riskOutcome;
         }
-        showToast(`${player.name} chose ${outcomeDescription}.`);
+      } else if (space.type === "choice") {
+        if (space.action === "santa-choice") {
+          const choice = await chooseSantaReward();
+          if (choice === "points") {
+            player.score += 1500;
+            outcomeDescription = "+1500 points";
+          } else {
+            player.spins++;
+            outcomeDescription = "+1 spin";
+          }
+          showToast(`${player.name} chose ${outcomeDescription}.`);
+        } else if (space.action === "christmas-choice") {
+          const choice = await chooseChristmasSpace();
+          if (choice === "red") {
+            player.score += 500;
+            player.spins++;
+            outcomeDescription = "+500 points and +1 spin";
+          } else {
+            player.score -= 500;
+            outcomeDescription = "-500 points";
+          }
+          showToast(`${player.name} chose ${choice}: ${outcomeDescription}.`);
+        } else if (space.action === "naughty-or-nice") {
+          const points = await chooseNaughtyOrNiceGift();
+          player.score += points;
+          outcomeDescription = points > 0 ? "+2000 points" : "-1500 points";
+          showToast(`${player.name} revealed ${outcomeDescription}.`);
+        } else {
+          throw new Error(`Unknown choice space action: ${space.action}`);
+        }
       } else {
         player.score = 0;
         lastWhammyArtwork = space.artwork;
         if (space.name === "Compliance Krampus") {
           player.spins = Math.max(0, player.spins - 1);
         }
+      }
+
+      if (space.type === "choice") {
+        const effect = tile.querySelector(".space-outcome-effect");
+        if (effect) effect.textContent = outcomeDescription;
+        tile.setAttribute("aria-label", `${space.name}: ${outcomeDescription}`);
       }
 
       updateGame();
@@ -1385,6 +1479,7 @@
         whammyArtwork.classList.toggle("image-art", space.artwork === "krampus" || space.artwork === "procedureElf" || space.artwork === "gremlin" || space.artwork === "monster");
         whammyRunner.innerHTML = `${artwork}<span class="whammy-word-throw">WHAMMY!</span>`;
         whammyText.textContent = `${space.name}${space.name === "Compliance Krampus" ? " -1 SPIN" : ""}`;
+        playWhammySound(space);
         overlay.classList.add("show");
         await new Promise(resolve => {
           continueWhammy.onclick = resolve;
@@ -1394,8 +1489,18 @@
         whammyArtwork.classList.remove("image-art");
       }
 
-      finishTurn();
-      animateScoreChange(player, player.score - previousScore);
+      if (moveDestination !== null) {
+        if (chainDepth < TOTAL_SPACES) {
+          await resolveSpace(player, moveDestination, chainDepth + 1, true);
+        } else {
+          showToast("Movement chain stopped to prevent an endless loop.");
+        }
+      }
+
+      if (!isFollowup) {
+        finishTurn();
+        animateScoreChange(player, player.score - previousScore);
+      }
     }
 
     function chooseSantaReward() {
@@ -1412,10 +1517,182 @@
       });
     }
 
+    function chooseHolidayOption(title, prompt, icon, options) {
+      holidayChoiceTitle.textContent = title;
+      holidayChoicePrompt.textContent = prompt;
+      holidayChoiceIcon.textContent = icon;
+      holidayChoiceOptions.replaceChildren();
+
+      return new Promise(resolve => {
+        options.forEach(option => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `btn choice-option ${option.className}`;
+          button.setAttribute("aria-label", option.ariaLabel);
+
+          const optionIcon = document.createElement("span");
+          optionIcon.className = "option-icon";
+          optionIcon.textContent = option.icon;
+          const label = document.createElement("span");
+          label.className = "option-label";
+          label.textContent = option.label;
+          const effect = document.createElement("span");
+          effect.className = "option-effect";
+          effect.textContent = option.effect;
+
+          button.append(optionIcon, label, effect);
+          button.addEventListener("click", () => {
+            holidayChoiceOverlay.classList.remove("show");
+            resolve(option.value);
+          }, { once: true });
+          holidayChoiceOptions.appendChild(button);
+        });
+
+        holidayChoiceOverlay.classList.add("show");
+        holidayChoiceOptions.querySelector("button")?.focus();
+      });
+    }
+
+    function chooseChristmasSpace() {
+      return chooseHolidayOption("Christmas Choice", "Choose a space to reveal your outcome:", "🎄", [
+        {
+          value: "red",
+          icon: "🟥",
+          label: "RED SPACE",
+          effect: "Choose this space",
+          className: "christmas-red",
+          ariaLabel: "Choose the red space"
+        },
+        {
+          value: "green",
+          icon: "🟩",
+          label: "GREEN SPACE",
+          effect: "Choose this space",
+          className: "christmas-green",
+          ariaLabel: "Choose the green space"
+        }
+      ]);
+    }
+
+    async function chooseNaughtyOrNiceGift() {
+      const rewards = Math.random() < 0.5 ? [2000, -1500] : [-1500, 2000];
+      const gift = await chooseHolidayOption("Naughty or Nice?", "Choose a wrapped gift. Its reward is revealed after you pick.", "🎁", [
+        {
+          value: 0,
+          icon: "🎁",
+          label: "GIFT 1",
+          effect: "Pick to reveal",
+          className: "wrapped-gift",
+          ariaLabel: "Choose wrapped gift 1"
+        },
+        {
+          value: 1,
+          icon: "🎁",
+          label: "GIFT 2",
+          effect: "Pick to reveal",
+          className: "wrapped-gift",
+          ariaLabel: "Choose wrapped gift 2"
+        }
+      ]);
+      return rewards[gift];
+    }
+
+    function getAudioContext() {
+      if (typeof window.AudioContext !== "function") {
+        if (!soundWarningShown) {
+          soundWarningShown = true;
+          showToast("Sound effects are not supported in this browser.");
+        }
+        return null;
+      }
+
+      if (!audioContext) audioContext = new window.AudioContext();
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(() => {
+          if (!soundWarningShown) {
+            soundWarningShown = true;
+            showToast("Browser audio is blocked; the game will continue without sound.");
+          }
+        });
+      }
+      return audioContext;
+    }
+
+    function playSpinTick(progress) {
+      const context = getAudioContext();
+      if (!context) return;
+
+      const now = context.currentTime;
+      const pitch = 1046.5 - 440 * progress;
+      const partials = [
+        { ratio: 1, volume: 0.035, duration: 0.14 },
+        { ratio: 2.76, volume: 0.012, duration: 0.1 },
+        { ratio: 4.08, volume: 0.005, duration: 0.075 }
+      ];
+
+      partials.forEach(partial => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(pitch * partial.ratio, now);
+        gain.gain.setValueAtTime(partial.volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + partial.duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + partial.duration);
+      });
+    }
+
+    function playWhammySound(space) {
+      if (space.name === "Bad Procedure Elf") {
+        if (typeof window.Audio !== "function") {
+          showToast("Bad Procedure Elf audio is not supported in this browser.");
+          return;
+        }
+
+        if (!procedureElfAudio) {
+          procedureElfAudio = new window.Audio("assets/bad-procedure-elf-whammy.mp3");
+          procedureElfAudio.preload = "auto";
+          procedureElfAudio.volume = 0.8;
+        }
+
+        if (!procedureElfAudio.paused) {
+          procedureElfAudio.pause();
+          procedureElfAudio.currentTime = 0;
+        } else if (procedureElfAudio.ended) {
+          procedureElfAudio.currentTime = 0;
+        }
+
+        const playback = procedureElfAudio.play();
+        if (playback && typeof playback.catch === "function") {
+          playback.catch(() => showToast("Bad Procedure Elf audio could not be played; the game will continue."));
+        }
+        return;
+      }
+
+      const context = getAudioContext();
+      if (!context) return;
+
+      const now = context.currentTime;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(260, now);
+      oscillator.frequency.exponentialRampToValueAtTime(65, now + 1.2);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 1.2);
+    }
+
     function revealSpace(tile, space) {
+      const effect = space.type === "choice" ? "Choose an option to reveal your outcome" : space.effect;
       tile.classList.add("revealed");
-      tile.setAttribute("aria-label", `${space.name}: ${space.effect}`);
-      tile.innerHTML = `<span class="space-icon" aria-hidden="true">${space.icon}</span><span class="space-outcome-name">${escapeHtml(space.name)}</span><span class="space-outcome-effect">${escapeHtml(space.effect)}</span>`;
+      tile.setAttribute("aria-label", `${space.name}: ${effect}`);
+      tile.innerHTML = `<span class="space-icon" aria-hidden="true">${space.icon}</span><span class="space-outcome-name">${escapeHtml(space.name)}</span><span class="space-outcome-effect">${escapeHtml(effect)}</span>`;
       const index = Number(tile.dataset.index);
       clearTimeout(tileResetTimers.get(index));
       tileResetTimers.set(index, setTimeout(() => coverSpace(tile, index), 5000));
@@ -1436,7 +1713,18 @@
       } else if (space.action === "minus-1500") {
         player.score -= 1500;
       } else if (space.action === "move-two") {
-        const direction = Math.random() < 0.5 ? 1 : -1; for (let step = 0; step < 2; step++) { player.position = (player.position + direction + TOTAL_SPACES) % TOTAL_SPACES; renderTokens(); await wait(300); } const directionText = direction > 0 ? "forward" : "back"; const result = `Moved ${directionText} 2 spaces`; const effect = document.querySelector(".space.revealed .space-outcome-effect"); if (effect) effect.textContent = `Move ${directionText} 2 spaces`; showToast(`${space.name}: ${result}.`); return result;
+        const direction = Math.random() < 0.5 ? 1 : -1;
+        for (let step = 0; step < 2; step++) {
+          player.position = (player.position + direction + TOTAL_SPACES) % TOTAL_SPACES;
+          renderTokens();
+          await wait(300);
+        }
+        const directionText = direction > 0 ? "forward" : "back";
+        const result = `Moved ${directionText} 2 spaces`;
+        const effect = document.querySelector(".space.revealed .space-outcome-effect");
+        if (effect) effect.textContent = `Move ${directionText} 2 spaces`;
+        showToast(`${space.name}: ${result}.`);
+        return { description: result, destination: player.position };
       }
       renderTokens();
       showToast(`${space.name}: ${space.effect}`);
