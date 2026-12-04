@@ -1384,7 +1384,6 @@
       const landingPosition = Math.floor(Math.random() * TOTAL_SPACES);
       const path = buildSpinPath(player.position, landingPosition, steps);
       shuffleOutcomes();
-      avoidRepeatingWhammy(landingPosition);
       hideAllSpaces();
       spinning = true;
       isSpinningAnimation = true;
@@ -1410,6 +1409,7 @@
     }
 
     async function resolveSpace(player, position, chainDepth = 0, isFollowup = false) {
+      avoidRepeatingWhammy(position);
       const tile = document.querySelector(`.space[data-index="${position}"]`);
       const space = spaces[position];
       const previousScore = player.score;
